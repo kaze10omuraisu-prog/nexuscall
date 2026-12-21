@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>NexusCall - キャプチャーボード・フレンド対応 通話＆画面共有</title>
+    <title>NexusCall - スマホ・PC対応・通話・画面共有＆チャット</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -13,12 +13,6 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                        }
                     }
                 }
             }
@@ -34,39 +28,18 @@
             overflow-x: hidden;
             height: 100dvh;
         }
-        .pb-safe {
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-        }
-        .pt-safe {
-            padding-top: env(safe-area-inset-top);
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(156, 163, 175, 0.6);
-        }
+        .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        .pt-safe { padding-top: env(safe-area-inset-top); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
         .speaking-ring {
             box-shadow: 0 0 0 3px #10b981, 0 0 15px rgba(16, 185, 129, 0.5);
             border-color: #10b981 !important;
         }
-        video {
-            object-fit: contain;
-        }
-        .mirror-video {
-            transform: scaleX(-1);
-        }
-        #whiteboard-canvas {
-            touch-action: none;
-        }
+        video { object-fit: contain; }
+        .mirror-video { transform: scaleX(-1); }
+        #whiteboard-canvas { touch-action: none; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-[100dvh] flex flex-col transition-colors duration-200 select-none sm:select-auto">
@@ -76,70 +49,36 @@
 
     <!-- Custom Modal Container -->
     <div id="modal-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center gap-3 mb-3">
-                <div id="modal-icon" class="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500">
+                <div class="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500">
                     <i data-lucide="info" class="w-6 h-6"></i>
                 </div>
                 <h3 id="modal-title" class="text-lg font-bold">お知らせ</h3>
             </div>
             <p id="modal-message" class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6"></p>
-            <div class="flex justify-end gap-2">
-                <button id="modal-close-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition shadow-lg shadow-indigo-500/20">
+            <div class="flex justify-end">
+                <button id="modal-close-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition">
                     閉じる
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==========================================
-         SHARE MODE SELECTION MODAL
-         ========================================== -->
+    <!-- Share Mode Selection Modal -->
     <div id="share-mode-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 pb-safe shadow-2xl transform transition-all">
+        <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 pb-safe shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="text-lg font-bold">映像・画面の共有モードを選択</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">キャプチャーボード・画面共有・カメラ・お絵かきに対応</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">スマホでもカメラや手描きボードをリアルタイム配信できます</p>
                 </div>
-                <button id="close-share-modal-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">
+                <button id="close-share-modal-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
             <div class="space-y-3">
-                <!-- Mode 0: USB Capture Board (Switch / PS5 / HDMI) -->
-                <button id="mode-capture-card-btn" class="w-full p-4 rounded-2xl border-2 border-cyan-500/40 hover:border-cyan-500 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 flex items-center gap-4 text-left transition active:scale-[0.99]">
-                    <div class="w-12 h-12 rounded-2xl bg-cyan-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/30">
-                        <i data-lucide="tv-2" class="w-6 h-6"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm text-cyan-600 dark:text-cyan-300">キャプチャーボード映像・音声を配信</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">HDMI / USB</span>
-                        </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Switch・PS5等のゲーム画面とゲーム音声を直接配信</p>
-                    </div>
-                    <i data-lucide="chevron-right" class="w-5 h-5 text-cyan-400 shrink-0"></i>
-                </button>
-
-                <!-- Mode 1: HTML Game Import & Live Stream -->
-                <button id="mode-html-game-btn" class="w-full p-4 rounded-2xl border border-violet-500/30 hover:border-violet-500 bg-violet-500/5 flex items-center gap-4 text-left transition active:scale-[0.99]">
-                    <div class="w-12 h-12 rounded-2xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-violet-500/30">
-                        <i data-lucide="gamepad-2" class="w-6 h-6"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm text-violet-600 dark:text-violet-300">HTMLゲームを取り込んで共有</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/20 text-violet-600 dark:text-violet-300">全スマホ対応</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">.htmlファイルやコードを直接動かしてライブ配信</p>
-                    </div>
-                    <i data-lucide="chevron-right" class="w-5 h-5 text-violet-400 shrink-0"></i>
-                </button>
-
-                <!-- Mode 2: Device Screen Share -->
-                <button id="mode-screen-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition active:scale-[0.99]">
+                <button id="mode-screen-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition">
                     <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                         <i data-lucide="monitor-up" class="w-6 h-6"></i>
                     </div>
@@ -150,306 +89,78 @@
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">アプリ画面やブラウザの画面をそのまま共有</p>
                     </div>
-                    <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
                 </button>
-
-                <!-- Mode 3: Camera Share -->
-                <button id="mode-camera-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition active:scale-[0.99]">
+                <button id="mode-camera-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                         <i data-lucide="camera" class="w-6 h-6"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm">カメラ映像を配信</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500">全スマホ対応</span>
-                        </div>
+                        <span class="font-bold text-sm">カメラ映像を配信</span>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">内カメラ・外カメラを切り替えてリアルタイム配信</p>
                     </div>
-                    <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
                 </button>
-
-                <!-- Mode 4: Whiteboard Share -->
-                <button id="mode-whiteboard-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition active:scale-[0.99]">
+                <button id="mode-whiteboard-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition">
                     <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
                         <i data-lucide="pen-tool" class="w-6 h-6"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm">お絵かきボードを画面共有</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-500">全スマホ対応</span>
-                        </div>
+                        <span class="font-bold text-sm">お絵かきボードを画面共有</span>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">指で描いたメモや図解をライブ映像として共有</p>
                     </div>
-                    <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==========================================
-         CAPTURE BOARD SETTINGS MODAL (キャプチャーボード設定モーダル)
-         ========================================== -->
-    <div id="capture-card-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 pb-safe shadow-2xl transform transition-all max-h-[92dvh] flex flex-col">
-            <div class="flex items-center justify-between mb-4 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center">
-                        <i data-lucide="tv-2" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base sm:text-lg font-bold">キャプチャーボード配信設定</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">USB HDMIキャプチャを自動検出して高画質配信</p>
-                    </div>
-                </div>
-                <button id="close-capture-modal-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="overflow-y-auto space-y-4 pr-1 flex-1">
-                <!-- Auto Scan Status Banner -->
-                <div class="flex items-center justify-between p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
-                    <div class="flex items-center gap-2 text-xs text-cyan-700 dark:text-cyan-300">
-                        <i data-lucide="usb" class="w-4 h-4 shrink-0"></i>
-                        <span id="capture-scan-status">デバイスをスキャン中...</span>
-                    </div>
-                    <button type="button" id="rescan-capture-devices-btn" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-semibold flex items-center gap-1 transition active:scale-95">
-                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                        <span>再検出</span>
-                    </button>
-                </div>
-
-                <!-- Video Input Device Select -->
-                <div>
-                    <label for="capture-video-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                        映像入力デバイス（キャプチャーボード）
-                    </label>
-                    <select id="capture-video-select" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
-                </div>
-
-                <!-- Audio Input Device Select -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="capture-audio-select" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                            ゲーム音声入力（HDMIオーディオ）
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-600 dark:text-cyan-400 cursor-pointer">
-                            <input type="checkbox" id="capture-mix-audio-chk" checked class="rounded text-cyan-600 focus:ring-cyan-500">
-                            <span>ゲーム音を配信にミックス</span>
-                        </label>
-                    </div>
-                    <select id="capture-audio-select" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
-                </div>
-
-                <!-- Local Monitor Volume Slider -->
-                <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="volume-2" class="w-4 h-4 text-cyan-500"></i>
-                            自分へのモニター音量（自分のヘッドホンで聞く音量）
-                        </span>
-                        <span id="capture-monitor-vol-label" class="text-xs font-mono font-bold text-cyan-500">70%</span>
-                    </div>
-                    <input type="range" id="capture-monitor-vol" min="0" max="100" value="70" class="w-full accent-cyan-500 cursor-pointer">
-                </div>
-
-                <!-- Resolution & FPS -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="capture-res-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">解像度</label>
-                        <select id="capture-res-select" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
-                            <option value="1920x1080" selected>1080p (Full HD)</option>
-                            <option value="1280x720">720p (HD・軽量)</option>
-                            <option value="854x480">480p (SD・低遅延)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="capture-fps-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">フレームレート</label>
-                        <select id="capture-fps-select" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
-                            <option value="60" selected>60 fps (滑らか)</option>
-                            <option value="30">30 fps (安定)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <button type="button" id="start-capture-card-btn" class="mt-4 w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99] shrink-0">
-                <i data-lucide="radio" class="w-4 h-4"></i>
-                <span>キャプチャーボード配信を開始</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- ==========================================
-         HTML GAME LOADER MODAL
-         ========================================== -->
-    <div id="html-game-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 pb-safe shadow-2xl transform transition-all max-h-[90dvh] flex flex-col">
-            <div class="flex items-center justify-between mb-4 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center">
-                        <i data-lucide="gamepad-2" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base sm:text-lg font-bold">HTMLゲームを取り込んで配信</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">プレイ画面をそのままルーム全員にリアルタイム配信</p>
-                    </div>
-                </div>
-                <button id="close-game-modal-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="overflow-y-auto space-y-4 pr-1 flex-1">
-                <div class="p-4 rounded-2xl border-2 border-dashed border-violet-500/40 bg-violet-500/5 hover:bg-violet-500/10 transition text-center">
-                    <input type="file" id="html-file-input" accept=".html,.htm,text/html" class="hidden">
-                    <button type="button" id="select-html-file-btn" class="w-full flex flex-col items-center justify-center gap-1.5 py-2">
-                        <div class="w-11 h-11 rounded-2xl bg-violet-500/15 text-violet-500 flex items-center justify-center">
-                            <i data-lucide="file-code-2" class="w-6 h-6"></i>
-                        </div>
-                        <span class="text-sm font-bold text-violet-600 dark:text-violet-300">スマホ・PCから .html ファイルを選択</span>
-                        <span class="text-[11px] text-slate-500 dark:text-slate-400">単一HTMLファイル形式のゲームに完全対応</span>
-                    </button>
-                </div>
-
-                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                    <div class="min-w-0 pr-2">
-                        <p class="text-xs font-bold">お試しミニゲーム（ブロック崩し）</p>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">手元にファイルがなくても今すぐテスト配信可能</p>
-                    </div>
-                    <button type="button" id="launch-demo-game-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 shadow-sm transition active:scale-95">
-                        すぐ起動
-                    </button>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="html-code-textarea" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                            または HTMLコードを直接貼り付け
-                        </label>
-                        <button type="button" id="clear-html-textarea-btn" class="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                            クリア
-                        </button>
-                    </div>
-                    <textarea id="html-code-textarea" rows="5" placeholder="<!DOCTYPE html><html>...</html> のコードをここに貼り付け"
-                        class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-violet-500 transition"></textarea>
-                    <button type="button" id="launch-pasted-html-btn" class="mt-2.5 w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-                        <i data-lucide="play" class="w-4 h-4"></i>
-                        <span>貼り付けたHTMLゲームを起動＆共有</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==========================================
-         FRIENDS MODAL (友達登録・申請承認・招待モーダル)
-         ========================================== -->
-    <div id="friends-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-safe shadow-2xl transform transition-all max-h-[90dvh] flex flex-col">
-            <div class="flex items-center justify-between mb-4 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
-                        <i data-lucide="user-plus" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base sm:text-lg font-bold">フレンド管理・招待</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">IDで友達申請やルームへの直接招待ができます</p>
-                    </div>
-                </div>
-                <button id="close-friends-modal-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="overflow-y-auto space-y-4 pr-1 flex-1">
-                <!-- My Friend ID -->
-                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">あなたのユーザーID</p>
-                        <p id="my-friend-uid-text" class="text-xs font-mono font-bold truncate text-indigo-500">読込中...</p>
-                    </div>
-                    <button type="button" id="copy-my-uid-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 flex items-center gap-1 transition active:scale-95">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        <span>コピー</span>
-                    </button>
-                </div>
-
-                <!-- Add Friend by ID -->
-                <div>
-                    <label for="friend-id-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                        相手のユーザーIDを入力して友達申請
-                    </label>
-                    <div class="flex gap-2">
-                        <input type="text" id="friend-id-input" placeholder="相手のユーザーIDを貼り付け"
-                            class="flex-1 px-3 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="button" id="send-friend-req-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0 transition active:scale-95">
-                            申請送信
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Pending Requests -->
-                <div id="friend-requests-section" class="hidden">
-                    <h4 class="text-xs font-bold text-amber-500 mb-2 flex items-center gap-1.5">
-                        <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                        <span>届いている友達申請 (<span id="pending-req-count">0</span>)</span>
-                    </h4>
-                    <div id="friend-requests-list" class="space-y-2"></div>
-                </div>
-
-                <!-- Friends List -->
-                <div>
-                    <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">
-                        フレンド一覧 (<span id="friends-count">0</span>)
-                    </h4>
-                    <div id="friends-list" class="space-y-2">
-                        <p class="text-xs text-slate-400 text-center py-4">まだフレンドがいません</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==========================================
-         LOBBY VIEW (ルーム作成・参加画面)
-         ========================================== -->
+    <!-- LOBBY VIEW -->
     <div id="lobby-view" class="flex-1 flex flex-col items-center justify-center p-4 pt-safe pb-safe relative overflow-hidden">
         <div class="absolute top-1/4 -left-20 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute bottom-1/4 -right-20 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-        <!-- Top Right Controls in Lobby -->
-        <div class="absolute top-4 right-4 flex items-center gap-2 z-20">
-            <button id="lobby-friends-btn" class="relative p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shadow-sm" title="フレンド管理">
-                <i data-lucide="users" class="w-5 h-5"></i>
-                <span id="lobby-friend-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">!</span>
-            </button>
-            <button id="lobby-theme-btn" class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shadow-sm" title="テーマ切替">
-                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
-                <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
-            </button>
-        </div>
+        <button id="lobby-theme-btn" class="absolute top-4 right-4 p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition shadow-sm" title="テーマ切替">
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+        </button>
 
         <div class="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10">
             <div class="text-center mb-6">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/30 mb-4">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/30 mb-3">
                     <i data-lucide="radio" class="w-7 h-7"></i>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-500 to-emerald-500 bg-clip-text text-transparent">
                     NexusCall
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    キャプチャーボード・画面共有・通話＆チャット
+                    スマホ・PC対応の音声通話・画面/カメラ共有＆チャット
                 </p>
             </div>
 
-            <!-- Connection Status Indicator -->
-            <div id="auth-status" class="flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-5 bg-slate-100 dark:bg-slate-800/60 py-2.5 px-3 rounded-xl text-center">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" id="auth-dot"></span>
-                <span id="auth-text" class="break-words">サーバーに接続中...</span>
+            <div id="auth-status" class="flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-5 bg-slate-100 dark:bg-slate-800/60 py-2 px-3 rounded-xl">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="auth-dot"></span>
+                <span id="auth-text">サーバーに接続中...</span>
             </div>
 
-            <!-- Nickname Input -->
+            <!-- Google Login / Link Button -->
+            <div id="google-auth-section" class="mb-5">
+                <button id="google-login-btn" disabled
+                    class="w-full py-2.5 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-xl shadow-sm flex items-center justify-center gap-2.5 text-sm transition active:scale-[0.99]">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    <span id="google-login-text">Googleでログイン / データ連携</span>
+                </button>
+                <div id="user-account-bar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <img id="user-avatar-img" src="" alt="" class="w-5 h-5 rounded-full hidden shrink-0">
+                        <span id="user-email-label" class="font-medium text-indigo-700 dark:text-indigo-300 truncate"></span>
+                    </div>
+                    <button id="logout-btn" class="text-[11px] font-semibold text-rose-500 hover:underline shrink-0">ログアウト</button>
+                </div>
+            </div>
+
             <div class="mb-5">
                 <label for="nickname-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                     ニックネーム
@@ -459,18 +170,16 @@
                         <i data-lucide="user" class="w-5 h-5"></i>
                     </div>
                     <input type="text" id="nickname-input" maxlength="20" placeholder="例: たろう"
-                        class="w-full pl-11 pr-4 py-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                        class="w-full pl-11 pr-4 py-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                 </div>
             </div>
 
-            <!-- Create Room Action -->
             <button id="create-room-btn" disabled
-                class="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                class="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
                 <i data-lucide="plus-circle" class="w-5 h-5"></i>
                 <span>新しいルームを作成</span>
             </button>
 
-            <!-- Divider -->
             <div class="relative my-5">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
@@ -480,17 +189,16 @@
                 </div>
             </div>
 
-            <!-- Join Room Form -->
             <div class="flex gap-2">
                 <div class="relative flex-1">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <i data-lucide="hash" class="w-4 h-4"></i>
                     </div>
                     <input type="text" id="room-code-input" maxlength="8" placeholder="ルームコード"
-                        class="w-full pl-9 pr-3 py-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition">
+                        class="w-full pl-9 pr-3 py-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
                 <button id="join-room-btn" disabled
-                    class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition transform active:scale-[0.99]">
+                    class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg flex items-center gap-1.5 transition">
                     <span>参加</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
@@ -498,227 +206,136 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         ROOM VIEW (通話・画面共有・チャット画面)
-         ========================================== -->
+    <!-- ROOM VIEW -->
     <div id="room-view" class="hidden flex-1 flex flex-col h-[100dvh] max-h-[100dvh] overflow-hidden pt-safe">
-        
-        <!-- Top Header Bar -->
         <header class="h-14 sm:h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between shrink-0 z-20">
             <div class="flex items-center gap-2 sm:gap-3">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
                     <i data-lucide="radio" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-slate-400 hidden sm:inline">ルーム:</span>
-                    <button id="copy-room-code-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-mono font-bold tracking-wider text-indigo-600 dark:text-indigo-400 transition active:scale-95" title="ルームコードをコピー">
-                        <span id="display-room-code">------</span>
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <button id="share-invite-btn" class="p-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 transition active:scale-95" title="招待リンクを共有">
-                        <i data-lucide="share-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
+                <button id="copy-room-code-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    <span id="display-room-code">------</span>
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
             </div>
-
-            <!-- Right Header Controls -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <div class="flex items-center gap-2">
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium">
                     <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-500"></i>
                     <span id="header-member-count">1</span>人参加中
                 </div>
-                <button id="room-friends-btn" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="フレンド管理">
-                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                    <span id="room-friend-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">!</span>
-                </button>
-                <button id="room-theme-btn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="テーマ切替">
+                <button id="room-theme-btn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                     <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
                     <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                 </button>
-                <button id="leave-room-btn" class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-600 hover:text-white dark:text-rose-400 dark:hover:text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                <button id="leave-room-btn" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-600 hover:text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span>退出</span>
                 </button>
             </div>
         </header>
 
-        <!-- Main Workspace Grid -->
         <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
-            
-            <!-- LEFT / MAIN AREA: Stage + Participants -->
             <div id="stage-panel" class="flex-1 flex flex-col bg-slate-100/70 dark:bg-slate-950 overflow-hidden">
-                
-                <!-- Screen / Capture Card / Camera / Whiteboard Main Stage -->
                 <div class="flex-1 p-2.5 sm:p-4 flex flex-col min-h-0">
-                    <div id="screen-stage-container" class="relative flex-1 bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center shadow-inner group">
-                        
-                        <!-- Placeholder when nobody is sharing -->
+                    <div id="screen-stage-container" class="relative flex-1 bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center shadow-inner">
                         <div id="no-screen-placeholder" class="text-center p-5 max-w-sm">
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                                <i data-lucide="tv-2" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+                            <div class="w-14 h-14 rounded-2xl bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                                <i data-lucide="smartphone" class="w-7 h-7"></i>
                             </div>
-                            <p class="text-slate-300 font-medium text-sm sm:text-base">映像・画面共有はオフです</p>
-                            <p class="text-slate-500 text-xs mt-1 leading-relaxed">
-                                下部の「共有・カメラ」からキャプチャーボード配信・画面共有・カメラ配信を選べます。
-                            </p>
+                            <p class="text-slate-300 font-medium text-sm">映像・画面共有はオフです</p>
+                            <p class="text-slate-500 text-xs mt-1">下部の「共有・カメラ」から配信を開始できます。</p>
                         </div>
 
-                        <!-- Active Screen / Camera / Capture Video Element -->
                         <video id="screen-video" autoplay playsinline muted class="hidden w-full h-full bg-black"></video>
 
-                        <!-- Local Interactive HTML Game Player & Live Streamer -->
-                        <div id="html-game-container" class="hidden w-full h-full flex flex-col bg-slate-950 relative">
-                            <div class="h-10 px-2.5 sm:px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 z-20">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-400 text-[11px] font-bold shrink-0">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                                        LIVE
-                                    </span>
-                                    <span id="game-title-label" class="text-xs font-semibold text-slate-200 truncate">HTMLゲーム配信中</span>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" id="game-dom-fallback-btn" class="hidden px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-semibold transition">
-                                        画面キャプチャ切替
-                                    </button>
-                                    <button type="button" id="change-html-game-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
-                                        HTML変更
-                                    </button>
-                                    <button type="button" id="game-fullscreen-btn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="全画面表示">
-                                        <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <iframe id="game-iframe" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms" allow="autoplay; gamepad; fullscreen" class="flex-1 w-full h-full border-0 bg-black"></iframe>
-                        </div>
-
-                        <!-- Local Interactive Whiteboard Studio -->
                         <div id="whiteboard-container" class="hidden w-full h-full flex flex-col bg-white relative">
                             <canvas id="whiteboard-canvas" class="flex-1 w-full h-full cursor-crosshair"></canvas>
-                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-white/10 shadow-xl">
-                                <button type="button" data-wb-color="#0f172a" class="wb-color-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-white transition"></button>
-                                <button type="button" data-wb-color="#ef4444" class="wb-color-btn w-6 h-6 rounded-full bg-red-500 transition"></button>
-                                <button type="button" data-wb-color="#3b82f6" class="wb-color-btn w-6 h-6 rounded-full bg-blue-500 transition"></button>
-                                <button type="button" data-wb-color="#10b981" class="wb-color-btn w-6 h-6 rounded-full bg-emerald-500 transition"></button>
+                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-white/10 shadow-xl">
+                                <button type="button" data-wb-color="#0f172a" class="wb-color-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-white"></button>
+                                <button type="button" data-wb-color="#ef4444" class="wb-color-btn w-6 h-6 rounded-full bg-red-500"></button>
+                                <button type="button" data-wb-color="#3b82f6" class="wb-color-btn w-6 h-6 rounded-full bg-blue-500"></button>
+                                <button type="button" data-wb-color="#10b981" class="wb-color-btn w-6 h-6 rounded-full bg-emerald-500"></button>
                                 <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
-                                <button type="button" id="wb-eraser-btn" class="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition" title="消しゴム">
-                                    <i data-lucide="eraser" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" id="wb-clear-btn" class="p-1.5 rounded-lg text-rose-400 hover:bg-slate-800 transition" title="全消去">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
+                                <button type="button" id="wb-eraser-btn" class="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800"><i data-lucide="eraser" class="w-4 h-4"></i></button>
+                                <button type="button" id="wb-clear-btn" class="p-1.5 rounded-lg text-rose-400 hover:bg-slate-800"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </div>
                         </div>
 
-                        <!-- Screen Share Overlay Info, Restart Audio, Camera Flip & Fullscreen Button -->
                         <div id="screen-overlay-controls" class="hidden absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
-                            <div class="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md text-white text-xs font-medium flex items-center gap-2 pointer-events-auto border border-white/10 max-w-[60%]">
-                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
-                                <span id="sharer-name-label" class="truncate">配信中</span>
+                            <div class="px-3 py-1.5 rounded-xl bg-black/70 text-white text-xs font-medium flex items-center gap-2 pointer-events-auto">
+                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                                <span id="sharer-name-label">配信中</span>
                             </div>
                             <div class="flex items-center gap-1.5 pointer-events-auto">
-                                <!-- Restart Capture Audio Button (Visible during capture card mode) -->
-                                <button id="restart-capture-audio-btn" class="hidden px-2.5 py-2 rounded-xl bg-cyan-600/90 hover:bg-cyan-500 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1 transition border border-white/10 active:scale-95" title="ゲーム音声を再初期化">
-                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                                    <span>音を再起動</span>
-                                </button>
-                                <!-- Switch Front/Back Camera Button -->
-                                <button id="flip-camera-btn" class="hidden p-2.5 rounded-xl bg-black/70 hover:bg-black/90 backdrop-blur-md text-white transition border border-white/10 active:scale-95" title="前後カメラ切替">
-                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                                </button>
-                                <!-- Fullscreen Button -->
-                                <button id="fullscreen-btn" class="p-2.5 rounded-xl bg-black/70 hover:bg-black/90 backdrop-blur-md text-white transition border border-white/10 active:scale-95" title="全画面表示">
-                                    <i data-lucide="maximize" class="w-4 h-4"></i>
-                                </button>
+                                <button id="flip-camera-btn" class="hidden p-2.5 rounded-xl bg-black/70 text-white"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                                <button id="fullscreen-btn" class="p-2.5 rounded-xl bg-black/70 text-white"><i data-lucide="maximize" class="w-4 h-4"></i></button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Participants Grid / Strip -->
                 <div class="px-3 sm:px-4 pb-2.5 shrink-0">
                     <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                            参加者 (<span id="stage-member-count">1</span>)
-                        </span>
-                        <span id="voice-status-badge" class="text-xs font-medium text-slate-400">
-                            ボイス未接続
-                        </span>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">参加者 (<span id="stage-member-count">1</span>)</span>
+                        <span id="voice-status-badge" class="text-xs font-medium text-slate-400">ボイス未接続</span>
                     </div>
-                    <div id="participants-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-28 sm:max-h-40 overflow-y-auto pr-1">
-                        <!-- Participant cards injected dynamically -->
-                    </div>
+                    <div id="participants-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-28 overflow-y-auto"></div>
                 </div>
             </div>
 
-            <!-- RIGHT PANEL: Real-time Text Chat -->
-            <div id="chat-panel" class="hidden lg:flex w-full lg:w-96 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex-col h-full overflow-hidden shrink-0">
+            <div id="chat-panel" class="hidden lg:flex w-full lg:w-96 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex-col h-full shrink-0">
                 <div class="hidden lg:flex h-12 px-4 border-b border-slate-200 dark:border-slate-800 items-center justify-between shrink-0">
-                    <div class="flex items-center gap-2 font-semibold text-sm">
-                        <i data-lucide="message-square" class="w-4 h-4 text-indigo-500"></i>
-                        <span>ルームチャット</span>
-                    </div>
-                    <span class="text-[11px] text-slate-400">リアルタイム同期</span>
+                    <span class="font-semibold text-sm flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4 text-indigo-500"></i>ルームチャット</span>
                 </div>
-
-                <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 select-text"></div>
-
-                <form id="chat-form" class="p-2.5 sm:p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 shrink-0">
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="chat-input" autocomplete="off" placeholder="メッセージを入力..."
-                            class="flex-1 px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                        <button type="submit" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-md shadow-indigo-500/20 shrink-0 active:scale-95">
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                        </button>
-                    </div>
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 select-text"></div>
+                <form id="chat-form" class="p-2.5 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+                    <input type="text" id="chat-input" autocomplete="off" placeholder="メッセージを入力..."
+                        class="flex-1 px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" class="p-3 rounded-xl bg-indigo-600 text-white shrink-0"><i data-lucide="send" class="w-4 h-4"></i></button>
                 </form>
             </div>
-
         </div>
 
-        <!-- ==========================================
-             BOTTOM ONE-HANDED THUMB CONTROL BAR
-             ========================================== -->
         <div class="px-2.5 pt-2.5 pb-safe bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0 z-20">
-            <div class="max-w-2xl mx-auto grid grid-cols-4 lg:flex items-center justify-center gap-1.5 sm:gap-3">
-                <button id="toggle-voice-btn" class="lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-md shadow-emerald-500/20 transition active:scale-95">
+            <div class="max-w-2xl mx-auto grid grid-cols-4 lg:flex items-center justify-center gap-2">
+                <button id="toggle-voice-btn" class="lg:flex-1 py-2.5 px-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex flex-col sm:flex-row items-center justify-center gap-1">
                     <i data-lucide="phone-call" class="w-5 h-5"></i>
-                    <span id="voice-btn-text" class="truncate">通話参加</span>
+                    <span id="voice-btn-text">通話参加</span>
                 </button>
-
-                <button id="toggle-mic-btn" disabled class="lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition active:scale-95">
-                    <i id="mic-icon" data-lucide="mic" class="w-5 h-5"></i>
-                    <span id="mic-btn-text" class="truncate">マイク</span>
+                <button id="toggle-mic-btn" disabled class="lg:flex-1 py-2.5 px-2 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 font-medium text-xs flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                    <span id="mic-btn-text">マイク</span>
                 </button>
-
-                <button id="toggle-screen-btn" class="lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-md shadow-indigo-500/20 transition active:scale-95">
-                    <i id="share-btn-icon" data-lucide="screen-share" class="w-5 h-5"></i>
-                    <span id="screen-btn-text" class="truncate">共有・カメラ</span>
+                <button id="toggle-screen-btn" class="lg:flex-1 py-2.5 px-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <i data-lucide="screen-share" class="w-5 h-5"></i>
+                    <span id="screen-btn-text">共有・カメラ</span>
                 </button>
-
-                <button id="mobile-view-toggle-btn" class="lg:hidden py-2.5 px-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[11px] flex flex-col items-center justify-center gap-1 transition active:scale-95 relative">
+                <button id="mobile-view-toggle-btn" class="lg:hidden py-2.5 px-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs flex flex-col items-center justify-center gap-1 relative">
                     <i id="mobile-view-icon" data-lucide="message-square" class="w-5 h-5 text-indigo-500"></i>
-                    <span id="mobile-view-text" class="truncate">チャット</span>
-                    <span id="unread-badge" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 absolute top-2 right-4"></span>
+                    <span id="mobile-view-text">チャット</span>
+                    <span id="unread-badge" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 absolute top-2 right-4"></span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Hidden container for remote audio elements -->
     <div id="remote-audios" class="hidden"></div>
 
-    <!-- Firebase SDKs & Application Logic -->
+    <!-- Application Script -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, linkWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        lucide.createIcons();
+        // Safe Lucide init
+        function refreshIcons() {
+            try {
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            } catch (e) {}
+        }
+        refreshIcons();
 
-        // ==========================================
-        // 1. FIREBASE INITIALIZATION & AUTH
-        // ==========================================
+        // Firebase Configuration
         const CUSTOM_FIREBASE_CONFIG = {
             apiKey: "AIzaSyBtPU28ARi-JfhXhZI4zDtPoWjh6ADJ7gA",
             authDomain: "my-nexus-call.firebaseapp.com",
@@ -728,54 +345,28 @@
             appId: "1:342528240716:web:91e38407de58ad3f989"
         };
 
-        function buildCleanFirebaseConfig(raw) {
-            if (!raw || typeof raw !== 'object') return null;
-            const clean = {
-                apiKey: String(raw.apiKey || raw.apikey || '').trim(),
-                authDomain: String(raw.authDomain || '').trim(),
-                projectId: String(raw.projectId || '').trim(),
-                storageBucket: String(raw.storageBucket || '').trim(),
-                messagingSenderId: String(raw.messagingSenderId || '').trim(),
-                appId: String(raw.appId || '').replace(/\s+/g, '')
-            };
-            return clean.apiKey ? clean : null;
-        }
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : (CUSTOM_FIREBASE_CONFIG.projectId || 'nexus-call-default');
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? buildCleanFirebaseConfig(JSON.parse(__firebase_config))
-            : buildCleanFirebaseConfig(CUSTOM_FIREBASE_CONFIG);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nexus-call-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : CUSTOM_FIREBASE_CONFIG;
 
         let app, auth, db;
         let currentUser = null;
 
-        // App State
         const state = {
             nickname: '',
             roomCode: '',
             inVoice: false,
             isMuted: false,
             isSharingScreen: false,
-            shareMode: null, // 'capture' | 'screen' | 'camera' | 'whiteboard' | 'game' | null
+            shareMode: null,
             cameraFacingMode: 'environment',
             activeTab: 'stage',
             members: {},
-            friends: {},
-            friendRequests: {},
             localAudioStream: null,
             localScreenStream: null,
-            captureAudioStream: null,
-            mixedAudioDestination: null,
-            captureMonitorGain: null,
-            captureMonitorAudioEl: null,
-            lastCaptureSettings: null,
-            gameCaptureRaf: null,
-            gameObserver: null,
             activeScreenSharerUid: null,
             peers: {},
             audioAnalysers: {},
-            unsubscribers: [],
-            globalUnsubscribers: []
+            unsubscribers: []
         };
 
         const rtcConfig = {
@@ -785,19 +376,22 @@
             ]
         };
 
-        // DOM Elements
         const els = {
             lobbyView: document.getElementById('lobby-view'),
             roomView: document.getElementById('room-view'),
             authDot: document.getElementById('auth-dot'),
             authText: document.getElementById('auth-text'),
+            googleLoginBtn: document.getElementById('google-login-btn'),
+            userAccountBar: document.getElementById('user-account-bar'),
+            userAvatarImg: document.getElementById('user-avatar-img'),
+            userEmailLabel: document.getElementById('user-email-label'),
+            logoutBtn: document.getElementById('logout-btn'),
             nicknameInput: document.getElementById('nickname-input'),
             createRoomBtn: document.getElementById('create-room-btn'),
             roomCodeInput: document.getElementById('room-code-input'),
             joinRoomBtn: document.getElementById('join-room-btn'),
             displayRoomCode: document.getElementById('display-room-code'),
             copyRoomCodeBtn: document.getElementById('copy-room-code-btn'),
-            shareInviteBtn: document.getElementById('share-invite-btn'),
             leaveRoomBtn: document.getElementById('leave-room-btn'),
             headerMemberCount: document.getElementById('header-member-count'),
             stageMemberCount: document.getElementById('stage-member-count'),
@@ -806,7 +400,6 @@
             voiceBtnText: document.getElementById('voice-btn-text'),
             voiceStatusBadge: document.getElementById('voice-status-badge'),
             toggleMicBtn: document.getElementById('toggle-mic-btn'),
-            micIcon: document.getElementById('mic-icon'),
             micBtnText: document.getElementById('mic-btn-text'),
             toggleScreenBtn: document.getElementById('toggle-screen-btn'),
             screenBtnText: document.getElementById('screen-btn-text'),
@@ -815,35 +408,10 @@
             screenVideo: document.getElementById('screen-video'),
             screenOverlayControls: document.getElementById('screen-overlay-controls'),
             sharerNameLabel: document.getElementById('sharer-name-label'),
-            restartCaptureAudioBtn: document.getElementById('restart-capture-audio-btn'),
             flipCameraBtn: document.getElementById('flip-camera-btn'),
             fullscreenBtn: document.getElementById('fullscreen-btn'),
             whiteboardContainer: document.getElementById('whiteboard-container'),
             whiteboardCanvas: document.getElementById('whiteboard-canvas'),
-            htmlGameContainer: document.getElementById('html-game-container'),
-            gameIframe: document.getElementById('game-iframe'),
-            gameTitleLabel: document.getElementById('game-title-label'),
-            gameDomFallbackBtn: document.getElementById('game-dom-fallback-btn'),
-            htmlGameModal: document.getElementById('html-game-modal'),
-            htmlFileInput: document.getElementById('html-file-input'),
-            htmlCodeTextarea: document.getElementById('html-code-textarea'),
-            captureCardModal: document.getElementById('capture-card-modal'),
-            captureScanStatus: document.getElementById('capture-scan-status'),
-            captureVideoSelect: document.getElementById('capture-video-select'),
-            captureAudioSelect: document.getElementById('capture-audio-select'),
-            captureMixAudioChk: document.getElementById('capture-mix-audio-chk'),
-            captureMonitorVol: document.getElementById('capture-monitor-vol'),
-            captureMonitorVolLabel: document.getElementById('capture-monitor-vol-label'),
-            captureResSelect: document.getElementById('capture-res-select'),
-            captureFpsSelect: document.getElementById('capture-fps-select'),
-            friendsModal: document.getElementById('friends-modal'),
-            myFriendUidText: document.getElementById('my-friend-uid-text'),
-            friendIdInput: document.getElementById('friend-id-input'),
-            friendRequestsSection: document.getElementById('friend-requests-section'),
-            friendRequestsList: document.getElementById('friend-requests-list'),
-            pendingReqCount: document.getElementById('pending-req-count'),
-            friendsList: document.getElementById('friends-list'),
-            friendsCount: document.getElementById('friends-count'),
             chatMessages: document.getElementById('chat-messages'),
             chatForm: document.getElementById('chat-form'),
             chatInput: document.getElementById('chat-input'),
@@ -857,73 +425,162 @@
             shareModeModal: document.getElementById('share-mode-modal')
         };
 
-        // Initialize Firebase Auth
-        async function initFirebase() {
-            if (!firebaseConfig) {
-                els.authDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-                els.authText.textContent = 'Firebase設定が見つかりません';
-                return;
-            }
+        // Load saved nickname from localStorage
+        const savedNick = localStorage.getItem('nexuscall_nickname');
+        if (savedNick) els.nicknameInput.value = savedNick;
+        let nickSaveTimer = null;
+        els.nicknameInput.addEventListener('input', () => {
+            const val = els.nicknameInput.value.trim();
+            localStorage.setItem('nexuscall_nickname', val);
+            // クラウド（Firestore）へ自動セーブ（匿名ユーザーも含む）
+            clearTimeout(nickSaveTimer);
+            nickSaveTimer = setTimeout(() => {
+                saveUserProfile({ nickname: val });
+            }, 600);
+        });
 
-            const authTimeoutTimer = setTimeout(() => {
-                if (!currentUser) {
-                    els.authDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-                    els.authText.textContent = '接続待機中... Firebaseの「匿名認証」と「承認済みドメイン」を確認してください';
-                }
-            }, 8000);
-
+        // ユーザープロフィールをFirestoreへ自動保存
+        async function saveUserProfile(data) {
+            if (!currentUser || !db) return;
             try {
-                els.authText.textContent = 'サーバーへ認証リクエスト送信中...';
+                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+                await setDoc(profileRef, {
+                    ...data,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.warn("Profile save skipped:", e);
+            }
+        }
+
+        // ユーザープロフィールをFirestoreから復元
+        async function loadUserProfile(user) {
+            if (!user || !db) return;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+                const snap = await getDoc(profileRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.nickname && !els.nicknameInput.value.trim()) {
+                        els.nicknameInput.value = data.nickname;
+                        localStorage.setItem('nexuscall_nickname', data.nickname);
+                    }
+                } else if (els.nicknameInput.value.trim()) {
+                    await saveUserProfile({ nickname: els.nicknameInput.value.trim() });
+                }
+            } catch (e) {
+                console.warn("Profile load skipped:", e);
+            }
+        }
+
+        // アカウント表示の更新
+        function updateAuthUI(user) {
+            if (!user) return;
+            if (user.isAnonymous) {
+                els.googleLoginBtn.classList.remove('hidden');
+                els.googleLoginBtn.disabled = false;
+                els.userAccountBar.classList.add('hidden');
+                els.userAccountBar.classList.remove('flex');
+                els.authText.textContent = 'サーバー接続完了（ゲスト・自動セーブ中）';
+            } else {
+                els.googleLoginBtn.classList.add('hidden');
+                els.userAccountBar.classList.remove('hidden');
+                els.userAccountBar.classList.add('flex');
+                els.userEmailLabel.textContent = user.displayName || user.email || 'Googleアカウント';
+                if (user.photoURL) {
+                    els.userAvatarImg.src = user.photoURL;
+                    els.userAvatarImg.classList.remove('hidden');
+                } else {
+                    els.userAvatarImg.classList.add('hidden');
+                }
+                if (!els.nicknameInput.value.trim() && user.displayName) {
+                    els.nicknameInput.value = user.displayName;
+                    localStorage.setItem('nexuscall_nickname', user.displayName);
+                }
+                els.authText.textContent = 'Googleアカウントで接続完了';
+            }
+        }
+
+        // Googleログイン / 匿名データ引き継ぎ処理
+        els.googleLoginBtn.addEventListener('click', async () => {
+            if (!auth) return;
+            const provider = new GoogleAuthProvider();
+            try {
+                els.googleLoginBtn.disabled = true;
+                if (currentUser && currentUser.isAnonymous) {
+                    // 現在の匿名アカウントにGoogleを紐付けてデータをそのまま引き継ぐ
+                    await linkWithPopup(currentUser, provider);
+                    showToast('Googleアカウントと連携し、データを引き継ぎました！', 'success');
+                } else {
+                    await signInWithPopup(auth, provider);
+                    showToast('Googleアカウントでログインしました！', 'success');
+                }
+            } catch (err) {
+                if (err.code === 'auth/credential-already-in-use') {
+                    // すでに別のGoogleアカウントが存在する場合はそのまま切り替えログイン
+                    try {
+                        await signInWithPopup(auth, provider);
+                        showToast('既存のGoogleアカウントに切り替えました', 'info');
+                    } catch (e2) {
+                        showToast('ログインに失敗しました: ' + (e2.message || ''), 'error');
+                    }
+                } else if (err.code === 'auth/popup-closed-by-user') {
+                    showToast('ログインがキャンセルされました', 'info');
+                } else if (err.code === 'auth/operation-not-allowed') {
+                    showModal('設定が必要です', 'Firebaseコンソールの「Authentication → ログイン方法」から「Google」を有効にしてください。');
+                } else if (err.code === 'auth/unauthorized-domain') {
+                    showModal('ドメイン未承認', 'Firebaseコンソールの「Authentication → 設定 → 承認済みドメイン」にこのサイトのURLを追加してください。');
+                } else {
+                    console.error("Google login error:", err);
+                    showToast('Googleログインエラーが発生しました', 'error');
+                }
+            } finally {
+                els.googleLoginBtn.disabled = false;
+            }
+        });
+
+        // ログアウト処理（匿名ゲストに戻る）
+        els.logoutBtn.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                await signInAnonymously(auth);
+                showToast('ログアウトしました（ゲストモード）', 'info');
+            } catch (err) {
+                showToast('ログアウトに失敗しました', 'error');
+            }
+        });
+
+        async function initFirebase() {
+            try {
                 app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                onAuthStateChanged(auth, (user) => {
+                onAuthStateChanged(auth, async (user) => {
                     if (user) {
-                        clearTimeout(authTimeoutTimer);
                         currentUser = user;
                         els.authDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                        els.authText.textContent = 'サーバー接続完了';
                         els.createRoomBtn.disabled = false;
                         els.joinRoomBtn.disabled = false;
-                        els.myFriendUidText.textContent = user.uid;
-
-                        startGlobalFriendListeners();
-
-                        const urlParams = new URLSearchParams(window.location.search);
-                        const invitedRoom = urlParams.get('room');
-                        if (invitedRoom) {
-                            els.roomCodeInput.value = invitedRoom.toUpperCase();
-                            showToast(`招待ルーム「${invitedRoom.toUpperCase()}」が入力されました`, 'info');
-                        }
+                        updateAuthUI(user);
+                        await loadUserProfile(user);
                     }
                 });
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                await signInAnonymously(auth);
             } catch (err) {
-                clearTimeout(authTimeoutTimer);
                 console.error("Auth Error:", err);
                 els.authDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-                const errCode = err?.code || '';
-                if (errCode === 'auth/operation-not-allowed') {
-                    els.authText.textContent = 'エラー: Firebase側で「匿名認証」を有効にしてください';
-                } else if (errCode === 'auth/unauthorized-domain') {
-                    els.authText.textContent = `エラー: ドメイン(${window.location.hostname})をFirebaseの承認済みドメインに追加してください`;
-                } else if (errCode === 'auth/invalid-api-key') {
-                    els.authText.textContent = 'エラー: FirebaseのapiKeyが正しくありません';
-                } else {
-                    els.authText.textContent = `接続エラー: ${errCode || err?.message || '不明なエラー'}`;
+                let msg = '接続エラーが発生しました';
+                if (err.code === 'auth/unauthorized-domain') {
+                    msg = 'Firebaseの「承認済みドメイン」にこのURLを追加してください';
+                } else if (err.code === 'auth/operation-not-allowed') {
+                    msg = 'Firebaseの「匿名ログイン」を有効にしてください';
                 }
+                els.authText.textContent = msg;
             }
         }
 
-        // ==========================================
-        // 2. UI HELPERS (Toast, Modal, Theme, Mobile Navigation)
-        // ==========================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -933,32 +590,22 @@
                 error: 'bg-rose-600 text-white border-rose-500',
                 warning: 'bg-amber-600 text-white border-amber-500'
             };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
             container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3400);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         function showModal(title, message) {
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-message').textContent = message;
-            const overlay = document.getElementById('modal-overlay');
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('modal-overlay').classList.add('flex');
         }
 
         document.getElementById('modal-close-btn').addEventListener('click', () => {
-            const overlay = document.getElementById('modal-overlay');
-            overlay.classList.add('hidden');
-            overlay.classList.remove('flex');
+            document.getElementById('modal-overlay').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.remove('flex');
         });
 
         function toggleTheme() {
@@ -966,46 +613,6 @@
         }
         document.getElementById('lobby-theme-btn').addEventListener('click', toggleTheme);
         document.getElementById('room-theme-btn').addEventListener('click', toggleTheme);
-
-        function switchMobileTab(tab) {
-            state.activeTab = tab;
-            if (tab === 'stage') {
-                els.stagePanel.classList.remove('hidden');
-                els.stagePanel.classList.add('flex');
-                els.chatPanel.classList.add('hidden');
-                els.chatPanel.classList.remove('flex');
-
-                els.mobileViewToggleBtn.className = 'lg:hidden py-2.5 px-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[11px] flex flex-col items-center justify-center gap-1 transition active:scale-95 relative';
-                els.mobileViewText.textContent = 'チャット';
-                els.mobileViewIcon.setAttribute('data-lucide', 'message-square');
-            } else {
-                els.stagePanel.classList.add('hidden');
-                els.stagePanel.classList.remove('flex');
-                els.chatPanel.classList.remove('hidden');
-                els.chatPanel.classList.add('flex');
-                els.unreadBadge.classList.add('hidden');
-
-                els.mobileViewToggleBtn.className = 'lg:hidden py-2.5 px-2 rounded-2xl bg-indigo-600 text-white font-semibold text-[11px] flex flex-col items-center justify-center gap-1 shadow-md shadow-indigo-500/20 transition active:scale-95 relative';
-                els.mobileViewText.textContent = '通話・画面';
-                els.mobileViewIcon.setAttribute('data-lucide', 'monitor-speaker');
-                els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
-            }
-            lucide.createIcons();
-        }
-        els.mobileViewToggleBtn.addEventListener('click', () => {
-            switchMobileTab(state.activeTab === 'stage' ? 'chat' : 'stage');
-        });
-
-        window.addEventListener('resize', () => {
-            if (window.innerWidth >= 1024) {
-                els.stagePanel.classList.remove('hidden');
-                els.stagePanel.classList.add('flex');
-                els.chatPanel.classList.remove('hidden');
-                els.chatPanel.classList.add('flex');
-            } else {
-                switchMobileTab(state.activeTab);
-            }
-        });
 
         function escapeHTML(str) {
             const div = document.createElement('div');
@@ -1016,275 +623,34 @@
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = '';
-            for (let i = 0; i < 6; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
+            for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
             return code;
-        }
-
-        function copyToClipboard(text, successMsg) {
-            const tempInput = document.createElement('input');
-            tempInput.value = text;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast(successMsg, 'success');
-        }
-
-        // ==========================================
-        // 3. FRIENDS SYSTEM (申請・承認・リスト・ルーム招待)
-        // ==========================================
-        function openFriendsModal() {
-            els.friendsModal.classList.remove('hidden');
-            els.friendsModal.classList.add('flex');
-            renderFriendsModal();
-        }
-        function closeFriendsModal() {
-            els.friendsModal.classList.add('hidden');
-            els.friendsModal.classList.remove('flex');
-        }
-
-        document.getElementById('lobby-friends-btn').addEventListener('click', openFriendsModal);
-        document.getElementById('room-friends-btn').addEventListener('click', openFriendsModal);
-        document.getElementById('close-friends-modal-btn').addEventListener('click', closeFriendsModal);
-        els.friendsModal.addEventListener('click', (e) => {
-            if (e.target === els.friendsModal) closeFriendsModal();
-        });
-
-        document.getElementById('copy-my-uid-btn').addEventListener('click', () => {
-            if (!currentUser) return;
-            copyToClipboard(currentUser.uid, 'あなたのユーザーIDをコピーしました！');
-        });
-
-        async function sendFriendRequest(targetUid, targetNickname = '') {
-            if (!currentUser || !db) return;
-            const cleanTarget = targetUid.trim();
-            if (!cleanTarget) {
-                showToast('相手のユーザーIDを入力してください', 'warning');
-                return;
-            }
-            if (cleanTarget === currentUser.uid) {
-                showToast('自分自身には申請できません', 'warning');
-                return;
-            }
-            if (state.friends[cleanTarget]) {
-                showToast('すでにフレンド登録されています', 'info');
-                return;
-            }
-            try {
-                const myName = state.nickname || els.nicknameInput.value.trim() || 'ゲストユーザー';
-                const reqRef = doc(db, 'artifacts', appId, 'public', 'data', `user_${cleanTarget}_requests`, currentUser.uid);
-                await setDoc(reqRef, {
-                    fromUid: currentUser.uid,
-                    fromNickname: myName,
-                    targetNickname: targetNickname || cleanTarget.slice(0, 6),
-                    createdAt: Date.now()
-                });
-                showToast(`${targetNickname || '相手'}に友達申請を送りました！`, 'success');
-                els.friendIdInput.value = '';
-            } catch (err) {
-                console.error("Friend request error:", err);
-                showToast('友達申請の送信に失敗しました（Firestoreルールも確認してください）', 'error');
-            }
-        }
-
-        document.getElementById('send-friend-req-btn').addEventListener('click', () => {
-            sendFriendRequest(els.friendIdInput.value);
-        });
-
-        async function acceptFriendRequest(req) {
-            if (!currentUser || !db) return;
-            try {
-                const myName = state.nickname || els.nicknameInput.value.trim() || 'ゲストユーザー';
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_friends`, req.fromUid), {
-                    uid: req.fromUid,
-                    nickname: req.fromNickname || 'フレンド',
-                    addedAt: Date.now()
-                });
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `user_${req.fromUid}_friends`, currentUser.uid), {
-                    uid: currentUser.uid,
-                    nickname: myName,
-                    addedAt: Date.now()
-                });
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_requests`, req.fromUid));
-                showToast(`${req.fromNickname}さんとフレンドになりました！`, 'success');
-            } catch (err) {
-                console.error("Accept friend error:", err);
-                showToast('承認処理に失敗しました', 'error');
-            }
-        }
-
-        async function declineFriendRequest(fromUid) {
-            if (!currentUser || !db) return;
-            try {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_requests`, fromUid));
-            } catch (e) {}
-        }
-
-        async function inviteFriendToCurrentRoom(friend) {
-            if (!state.roomCode || !currentUser || !db) {
-                showToast('先にルームを作成または参加してください', 'warning');
-                return;
-            }
-            try {
-                const inviteRef = collection(db, 'artifacts', appId, 'public', 'data', `user_${friend.uid}_invites`);
-                await addDoc(inviteRef, {
-                    fromUid: currentUser.uid,
-                    fromNickname: state.nickname,
-                    roomCode: state.roomCode,
-                    createdAt: Date.now()
-                });
-                showToast(`${friend.nickname}さんにルーム招待を送りました！`, 'success');
-            } catch (err) {
-                showToast('招待の送信に失敗しました', 'error');
-            }
-        }
-
-        function startGlobalFriendListeners() {
-            if (!currentUser || !db) return;
-            state.globalUnsubscribers.forEach(u => u());
-            state.globalUnsubscribers = [];
-
-            const unsubReqs = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_requests`), (snap) => {
-                state.friendRequests = {};
-                snap.forEach(d => { state.friendRequests[d.id] = d.data(); });
-                const count = Object.keys(state.friendRequests).length;
-                document.getElementById('lobby-friend-badge').classList.toggle('hidden', count === 0);
-                document.getElementById('room-friend-badge').classList.toggle('hidden', count === 0);
-                renderFriendsModal();
-            }, () => {});
-
-            const unsubFriends = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_friends`), (snap) => {
-                state.friends = {};
-                snap.forEach(d => { state.friends[d.id] = d.data(); });
-                renderFriendsModal();
-                if (state.roomCode) renderParticipants();
-            }, () => {});
-
-            const unsubInvites = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_invites`), (snap) => {
-                snap.docChanges().forEach(async (change) => {
-                    if (change.type === 'added') {
-                        const inv = change.doc.data();
-                        showToast(`📩 ${inv.fromNickname}さんからルーム「${inv.roomCode}」の招待が届きました！`, 'info');
-                        if (!state.roomCode) {
-                            els.roomCodeInput.value = inv.roomCode;
-                        }
-                        deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `user_${currentUser.uid}_invites`, change.doc.id)).catch(() => {});
-                    }
-                });
-            }, () => {});
-
-            state.globalUnsubscribers.push(unsubReqs, unsubFriends, unsubInvites);
-        }
-
-        function renderFriendsModal() {
-            const reqs = Object.values(state.friendRequests);
-            els.pendingReqCount.textContent = reqs.length;
-            if (reqs.length > 0) {
-                els.friendRequestsSection.classList.remove('hidden');
-                els.friendRequestsList.innerHTML = '';
-                reqs.forEach(req => {
-                    const row = document.createElement('div');
-                    row.className = 'p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2';
-                    row.innerHTML = `
-                        <span class="text-xs font-bold truncate">${escapeHTML(req.fromNickname)}</span>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" class="accept-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">承認</button>
-                            <button type="button" class="decline-btn px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px]">拒否</button>
-                        </div>
-                    `;
-                    row.querySelector('.accept-btn').addEventListener('click', () => acceptFriendRequest(req));
-                    row.querySelector('.decline-btn').addEventListener('click', () => declineFriendRequest(req.fromUid));
-                    els.friendRequestsList.appendChild(row);
-                });
-            } else {
-                els.friendRequestsSection.classList.add('hidden');
-            }
-
-            const friendsArr = Object.values(state.friends);
-            els.friendsCount.textContent = friendsArr.length;
-            if (friendsArr.length === 0) {
-                els.friendsList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">まだフレンドがいません</p>`;
-            } else {
-                els.friendsList.innerHTML = '';
-                friendsArr.forEach(f => {
-                    const row = document.createElement('div');
-                    row.className = 'p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2';
-                    row.innerHTML = `
-                        <div class="flex items-center gap-2 min-w-0">
-                            <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHTML((f.nickname || '?').charAt(0).toUpperCase())}</div>
-                            <span class="text-xs font-bold truncate">${escapeHTML(f.nickname)}</span>
-                        </div>
-                        ${state.roomCode ? `<button type="button" class="invite-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0">ルーム招待</button>` : ''}
-                    `;
-                    const invBtn = row.querySelector('.invite-btn');
-                    if (invBtn) invBtn.addEventListener('click', () => inviteFriendToCurrentRoom(f));
-                    els.friendsList.appendChild(row);
-                });
-            }
-        }
-
-        // ==========================================
-        // 4. ROOM MANAGEMENT (Create, Join, Leave)
-        // ==========================================
-        function getValidatedNickname() {
-            const raw = els.nicknameInput.value.trim();
-            if (!raw) {
-                showToast('ニックネームを入力してください', 'warning');
-                els.nicknameInput.focus();
-                return null;
-            }
-            return raw;
         }
 
         els.createRoomBtn.addEventListener('click', async () => {
             if (!currentUser) return;
-            const nickname = getValidatedNickname();
-            if (!nickname) return;
-
-            const code = generateRoomCode();
-            await enterRoom(code, nickname, true);
+            const nick = els.nicknameInput.value.trim();
+            if (!nick) return showToast('ニックネームを入力してください', 'warning');
+            await enterRoom(generateRoomCode(), nick, true);
         });
 
         els.joinRoomBtn.addEventListener('click', async () => {
             if (!currentUser) return;
-            const nickname = getValidatedNickname();
-            if (!nickname) return;
-
+            const nick = els.nicknameInput.value.trim();
+            if (!nick) return showToast('ニックネームを入力してください', 'warning');
             const code = els.roomCodeInput.value.trim().toUpperCase();
-            if (code.length < 4) {
-                showToast('有効なルームコードを入力してください', 'warning');
-                els.roomCodeInput.focus();
-                return;
-            }
-            await enterRoom(code, nickname, false);
-        });
-
-        els.roomCodeInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') els.joinRoomBtn.click();
+            if (code.length < 4) return showToast('有効なルームコードを入力してください', 'warning');
+            await enterRoom(code, nick, false);
         });
 
         async function enterRoom(roomCode, nickname, isCreating) {
             try {
-                els.createRoomBtn.disabled = true;
-                els.joinRoomBtn.disabled = true;
-
                 const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
-                const roomSnap = await getDoc(roomDocRef);
-
-                if (!isCreating && !roomSnap.exists()) {
-                    showToast('指定されたルームが見つかりません', 'error');
-                    els.createRoomBtn.disabled = false;
-                    els.joinRoomBtn.disabled = false;
-                    return;
-                }
-
-                if (isCreating) {
-                    await setDoc(roomDocRef, {
-                        createdAt: Date.now(),
-                        createdBy: currentUser.uid
-                    });
+                if (!isCreating) {
+                    const roomSnap = await getDoc(roomDocRef);
+                    if (!roomSnap.exists()) return showToast('ルームが見つかりません', 'error');
+                } else {
+                    await setDoc(roomDocRef, { createdAt: Date.now(), createdBy: currentUser.uid });
                 }
 
                 state.roomCode = roomCode;
@@ -1308,486 +674,130 @@
                 els.roomView.classList.add('flex');
 
                 startRoomListeners(roomCode);
-                startSpeakingDetectionLoop();
-
                 showToast(`ルーム「${roomCode}」に参加しました`, 'success');
             } catch (err) {
-                console.error("Enter room error:", err);
-                showToast(`ルーム参加エラー: ${err?.code || 'Firestoreルールを確認してください'}`, 'error');
-                els.createRoomBtn.disabled = false;
-                els.joinRoomBtn.disabled = false;
+                console.error(err);
+                showToast('ルームへの参加に失敗しました', 'error');
             }
         }
 
         els.copyRoomCodeBtn.addEventListener('click', () => {
-            copyToClipboard(state.roomCode, `ルームコード「${state.roomCode}」をコピーしました！`);
+            const temp = document.createElement('input');
+            temp.value = state.roomCode;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('ルームコードをコピーしました', 'success');
         });
 
-        els.shareInviteBtn.addEventListener('click', async () => {
-            const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: 'NexusCall ルーム招待',
-                        text: `NexusCallの通話・画面共有ルーム（コード: ${state.roomCode}）に参加しよう！`,
-                        url: inviteUrl
-                    });
-                    return;
-                } catch (err) {
-                    if (err.name === 'AbortError') return;
-                }
-            }
-            copyToClipboard(inviteUrl, '招待リンクをコピーしました！LINEやSNSで共有できます');
-        });
-
-        async function leaveRoom() {
+        els.leaveRoomBtn.addEventListener('click', async () => {
             if (!state.roomCode || !currentUser) return;
-            const code = state.roomCode;
-            const nick = state.nickname;
-
             stopVoiceCall(false);
             stopMediaShare(false);
-
-            Object.keys(state.peers).forEach(uid => cleanupPeer(uid));
-
-            state.unsubscribers.forEach(unsub => unsub());
+            state.unsubscribers.forEach(u => u());
             state.unsubscribers = [];
-
             try {
-                await sendChatMessage(`${nick} さんが退出しました`, 'system');
-                const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `room_${code}_members`, currentUser.uid);
-                await deleteDoc(memberRef);
+                await sendChatMessage(`${state.nickname} さんが退出しました`, 'system');
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid));
             } catch (e) {}
-
             state.roomCode = '';
-            state.members = {};
-            els.chatMessages.innerHTML = '';
-            els.participantsGrid.innerHTML = '';
-
             els.roomView.classList.add('hidden');
-            els.roomView.classList.remove('flex');
             els.lobbyView.classList.remove('hidden');
-            els.createRoomBtn.disabled = false;
-            els.joinRoomBtn.disabled = false;
-        }
-
-        els.leaveRoomBtn.addEventListener('click', leaveRoom);
-        window.addEventListener('beforeunload', () => {
-            if (state.roomCode && currentUser) {
-                const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid);
-                deleteDoc(memberRef).catch(() => {});
-            }
         });
 
-        // ==========================================
-        // 5. REAL-TIME FIRESTORE LISTENERS
-        // ==========================================
         function startRoomListeners(roomCode) {
             const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_members`);
-            const unsubMembers = onSnapshot(membersCol, (snapshot) => {
-                const currentUids = new Set();
+            const unsubMembers = onSnapshot(membersCol, (snap) => {
+                state.members = {};
                 let sharingMember = null;
-
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    currentUids.add(data.uid);
+                snap.forEach(d => {
+                    const data = d.data();
                     state.members[data.uid] = data;
-
-                    if (data.isSharingScreen) {
-                        sharingMember = data;
-                    }
-
-                    if (data.uid !== currentUser.uid && !state.peers[data.uid]) {
-                        setupPeerConnection(data.uid);
-                    }
+                    if (data.isSharingScreen) sharingMember = data;
                 });
-
-                Object.keys(state.members).forEach(uid => {
-                    if (!currentUids.has(uid)) {
-                        delete state.members[uid];
-                        cleanupPeer(uid);
-                    }
-                });
-
-                updateScreenStageUI(sharingMember);
                 renderParticipants();
-            }, (err) => console.error("Members snapshot error:", err));
+                if (sharingMember && sharingMember.uid !== currentUser.uid) {
+                    els.sharerNameLabel.textContent = sharingMember.nickname;
+                }
+            });
 
             const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_messages`);
-            const renderedMsgIds = new Set();
-            const unsubMessages = onSnapshot(messagesCol, (snapshot) => {
+            const rendered = new Set();
+            const unsubMessages = onSnapshot(messagesCol, (snap) => {
                 const msgs = [];
-                snapshot.forEach(docSnap => {
-                    msgs.push({ id: docSnap.id, ...docSnap.data() });
-                });
+                snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
                 msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-                let hasNew = false;
-                msgs.forEach(msg => {
-                    if (!renderedMsgIds.has(msg.id)) {
-                        renderedMsgIds.add(msg.id);
-                        appendChatMessageToUI(msg);
-                        hasNew = true;
+                msgs.forEach(m => {
+                    if (!rendered.has(m.id)) {
+                        rendered.add(m.id);
+                        appendChatMessage(m);
                     }
                 });
+                els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+            });
 
-                if (hasNew) {
-                    els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
-                    if (window.innerWidth < 1024 && state.activeTab !== 'chat') {
-                        els.unreadBadge.classList.remove('hidden');
-                    }
-                }
-            }, (err) => console.error("Messages snapshot error:", err));
-
-            const signalsCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_signals`);
-            const processedSignals = new Set();
-            const unsubSignals = onSnapshot(signalsCol, (snapshot) => {
-                snapshot.docChanges().forEach(async (change) => {
-                    if (change.type === 'added') {
-                        const sigId = change.doc.id;
-                        if (processedSignals.has(sigId)) return;
-                        const sig = change.doc.data();
-
-                        if (sig.to !== currentUser.uid) return;
-                        processedSignals.add(sigId);
-
-                        try {
-                            await handleSignalingMessage(sig);
-                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_signals`, sigId));
-                        } catch (e) {
-                            console.error("Signal handling error:", e);
-                        }
-                    }
-                });
-            }, (err) => console.error("Signals snapshot error:", err));
-
-            state.unsubscribers.push(unsubMembers, unsubMessages, unsubSignals);
+            state.unsubscribers.push(unsubMembers, unsubMessages);
         }
 
-        // ==========================================
-        // 6. TEXT CHAT LOGIC
-        // ==========================================
         async function sendChatMessage(text, type = 'user') {
             if (!state.roomCode || !currentUser || !text.trim()) return;
-            const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_messages`);
-            await addDoc(messagesCol, {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_messages`), {
                 senderUid: currentUser.uid,
                 senderName: state.nickname,
                 text: text.trim(),
-                type: type,
+                type,
                 createdAt: Date.now()
             });
         }
 
         els.chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const text = els.chatInput.value;
-            if (!text.trim()) return;
+            const txt = els.chatInput.value;
+            if (!txt.trim()) return;
             els.chatInput.value = '';
-            try {
-                await sendChatMessage(text, 'user');
-            } catch (err) {
-                showToast('メッセージの送信に失敗しました', 'error');
-            }
+            await sendChatMessage(txt, 'user');
         });
 
-        function appendChatMessageToUI(msg) {
+        function appendChatMessage(msg) {
             const div = document.createElement('div');
             if (msg.type === 'system') {
                 div.className = 'flex justify-center my-2';
-                div.innerHTML = `
-                    <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-[11px] font-medium">
-                        ${escapeHTML(msg.text)}
-                    </span>
-                `;
+                div.innerHTML = `<span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px]">${escapeHTML(msg.text)}</span>`;
             } else {
                 const isMe = msg.senderUid === currentUser.uid;
-                const timeStr = new Date(msg.createdAt || Date.now()).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
                 div.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
-                div.innerHTML = `
-                    <div class="flex items-baseline gap-1.5 mb-1 px-1">
-                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${escapeHTML(msg.senderName)}</span>
-                        <span class="text-[10px] text-slate-400">${timeStr}</span>
-                    </div>
-                    <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm break-words shadow-sm ${
-                        isMe
-                            ? 'bg-indigo-600 text-white rounded-tr-sm'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-sm'
-                    }">
-                        ${escapeHTML(msg.text)}
-                    </div>
-                `;
+                div.innerHTML = `<span class="text-xs text-slate-500 mb-1">${escapeHTML(msg.senderName)}</span><div class="px-3.5 py-2 rounded-2xl text-sm ${isMe ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${escapeHTML(msg.text)}</div>`;
             }
             els.chatMessages.appendChild(div);
         }
 
-        // ==========================================
-        // 7. WEBRTC MESH & PERFECT NEGOTIATION
-        // ==========================================
-        async function sendSignal(toUid, payload) {
-            if (!state.roomCode || !currentUser) return;
-            const signalsCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_signals`);
-            await addDoc(signalsCol, {
-                from: currentUser.uid,
-                to: toUid,
-                ...payload,
-                createdAt: Date.now()
+        function renderParticipants() {
+            const list = Object.values(state.members);
+            els.headerMemberCount.textContent = list.length;
+            els.stageMemberCount.textContent = list.length;
+            els.participantsGrid.innerHTML = '';
+            list.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 flex items-center gap-2';
+                card.innerHTML = `<div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">${escapeHTML((m.nickname || '?')[0])}</div><div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">${escapeHTML(m.nickname)}</p><p class="text-[10px] text-slate-400">${m.inVoice ? (m.isMuted ? 'ミュート' : '通話中') : '通話オフ'}</p></div>`;
+                els.participantsGrid.appendChild(card);
             });
-        }
-
-        function getActiveOutboundAudioTrack() {
-            if (state.mixedAudioDestination) {
-                const tracks = state.mixedAudioDestination.stream.getAudioTracks();
-                if (tracks.length > 0) return tracks[0];
-            }
-            if (state.localAudioStream) {
-                const tracks = state.localAudioStream.getAudioTracks();
-                if (tracks.length > 0) return tracks[0];
-            }
-            return null;
-        }
-
-        function syncOutboundAudioToAllPeers() {
-            const activeTrack = getActiveOutboundAudioTrack();
-            Object.values(state.peers).forEach(peerObj => {
-                if (peerObj.audioSender) {
-                    peerObj.audioSender.replaceTrack(activeTrack).catch(() => {});
-                }
-            });
-        }
-
-        function setupPeerConnection(remoteUid) {
-            if (state.peers[remoteUid]) return state.peers[remoteUid];
-
-            const pc = new RTCPeerConnection(rtcConfig);
-            const polite = currentUser.uid < remoteUid;
-
-            const peerObj = {
-                pc,
-                polite,
-                makingOffer: false,
-                ignoreOffer: false,
-                audioSender: null,
-                videoSender: null,
-                audioEl: null,
-                remoteScreenStream: new MediaStream()
-            };
-            state.peers[remoteUid] = peerObj;
-
-            const audioTransceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
-            const videoTransceiver = pc.addTransceiver('video', { direction: 'sendrecv' });
-            peerObj.audioSender = audioTransceiver.sender;
-            peerObj.videoSender = videoTransceiver.sender;
-
-            const activeAudioTrack = getActiveOutboundAudioTrack();
-            if (activeAudioTrack) {
-                peerObj.audioSender.replaceTrack(activeAudioTrack);
-            }
-            if (state.localScreenStream) {
-                const videoTrack = state.localScreenStream.getVideoTracks()[0];
-                if (videoTrack) peerObj.videoSender.replaceTrack(videoTrack);
-            }
-
-            pc.onnegotiationneeded = async () => {
-                try {
-                    peerObj.makingOffer = true;
-                    await pc.setLocalDescription();
-                    await sendSignal(remoteUid, {
-                        type: 'description',
-                        description: JSON.stringify(pc.localDescription)
-                    });
-                } catch (err) {
-                    console.error("Negotiation error:", err);
-                } finally {
-                    peerObj.makingOffer = false;
-                }
-            };
-
-            pc.onicecandidate = ({ candidate }) => {
-                if (candidate) {
-                    sendSignal(remoteUid, {
-                        type: 'candidate',
-                        candidate: JSON.stringify(candidate)
-                    }).catch(() => {});
-                }
-            };
-
-            pc.ontrack = ({ track }) => {
-                if (track.kind === 'audio') {
-                    if (!peerObj.audioEl) {
-                        const audioEl = document.createElement('audio');
-                        audioEl.autoplay = true;
-                        audioEl.playsInline = true;
-                        audioEl.setAttribute('playsinline', '');
-                        els.remoteAudios.appendChild(audioEl);
-                        peerObj.audioEl = audioEl;
-                    }
-                    const audioStream = new MediaStream([track]);
-                    peerObj.audioEl.srcObject = audioStream;
-                    peerObj.audioEl.play().catch(() => {});
-                    setupAudioAnalyser(remoteUid, audioStream);
-                } else if (track.kind === 'video') {
-                    peerObj.remoteScreenStream = new MediaStream([track]);
-                    if (state.members[remoteUid]?.isSharingScreen) {
-                        displayVideoStream(peerObj.remoteScreenStream, state.members[remoteUid].nickname, false);
-                    }
-                    track.onended = () => {
-                        if (state.activeScreenSharerUid === remoteUid) {
-                            clearVideoStage();
-                        }
-                    };
-                }
-            };
-
-            return peerObj;
-        }
-
-        async function handleSignalingMessage(sig) {
-            const remoteUid = sig.from;
-            const peerObj = setupPeerConnection(remoteUid);
-            const { pc, polite } = peerObj;
-
-            if (sig.type === 'description') {
-                const description = JSON.parse(sig.description);
-                const offerCollision = (description.type === 'offer') &&
-                    (peerObj.makingOffer || pc.signalingState !== 'stable');
-
-                peerObj.ignoreOffer = !polite && offerCollision;
-                if (peerObj.ignoreOffer) return;
-
-                await pc.setRemoteDescription(description);
-                if (description.type === 'offer') {
-                    await pc.setLocalDescription();
-                    await sendSignal(remoteUid, {
-                        type: 'description',
-                        description: JSON.stringify(pc.localDescription)
-                    });
-                }
-            } else if (sig.type === 'candidate') {
-                try {
-                    const candidate = JSON.parse(sig.candidate);
-                    await pc.addIceCandidate(candidate);
-                } catch (err) {}
-            }
-        }
-
-        function cleanupPeer(remoteUid) {
-            const peerObj = state.peers[remoteUid];
-            if (!peerObj) return;
-            try {
-                peerObj.pc.close();
-                if (peerObj.audioEl) peerObj.audioEl.remove();
-            } catch (e) {}
-            delete state.peers[remoteUid];
-            delete state.audioAnalysers[remoteUid];
-        }
-
-        // ==========================================
-        // 8. VOICE CHAT, AUDIO MIXER & SPEAKING INDICATOR
-        // ==========================================
-        let audioCtx = null;
-
-        function ensureAudioContext() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-            return audioCtx;
-        }
-
-        function unlockMobileAudio() {
-            try {
-                const ctx = ensureAudioContext();
-                const buffer = ctx.createBuffer(1, 1, 22050);
-                const source = ctx.createBufferSource();
-                source.buffer = buffer;
-                source.connect(ctx.destination);
-                source.start(0);
-
-                document.querySelectorAll('#remote-audios audio').forEach(el => {
-                    el.play().catch(() => {});
-                });
-                if (state.captureMonitorAudioEl) {
-                    state.captureMonitorAudioEl.play().catch(() => {});
-                }
-            } catch (e) {}
-        }
-
-        // Keep AudioContext alive automatically
-        setInterval(() => {
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-        }, 3000);
-
-        function rebuildMixedAudioGraph() {
-            const hasMic = !!(state.localAudioStream && state.localAudioStream.getAudioTracks().length > 0);
-            const hasCapAudio = !!(state.captureAudioStream && state.captureAudioStream.getAudioTracks().length > 0);
-
-            if (!hasMic && !hasCapAudio) {
-                state.mixedAudioDestination = null;
-                syncOutboundAudioToAllPeers();
-                return;
-            }
-
-            try {
-                const ctx = ensureAudioContext();
-                const dest = ctx.createMediaStreamDestination();
-
-                if (hasMic) {
-                    const micSource = ctx.createMediaStreamSource(state.localAudioStream);
-                    micSource.connect(dest);
-                }
-
-                if (hasCapAudio) {
-                    const capSource = ctx.createMediaStreamSource(state.captureAudioStream);
-                    if (els.captureMixAudioChk.checked) {
-                        capSource.connect(dest);
-                    }
-                    // Local monitor output so streamer hears game sound
-                    if (!state.captureMonitorGain) {
-                        state.captureMonitorGain = ctx.createGain();
-                        state.captureMonitorGain.connect(ctx.destination);
-                    }
-                    state.captureMonitorGain.gain.value = (Number(els.captureMonitorVol.value) || 0) / 100;
-                    capSource.connect(state.captureMonitorGain);
-                }
-
-                state.mixedAudioDestination = dest;
-                syncOutboundAudioToAllPeers();
-            } catch (err) {
-                console.error("Audio mixer error:", err);
-                state.mixedAudioDestination = null;
-                syncOutboundAudioToAllPeers();
-            }
+            refreshIcons();
         }
 
         async function startVoiceCall() {
-            unlockMobileAudio();
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
-                    },
-                    video: false
-                });
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 state.localAudioStream = stream;
                 state.inVoice = true;
-                state.isMuted = false;
-
-                rebuildMixedAudioGraph();
-                setupAudioAnalyser(currentUser.uid, stream);
-                await updateMemberStatus({ inVoice: true, isMuted: false });
-                updateVoiceControlsUI();
+                els.toggleMicBtn.disabled = false;
+                els.voiceBtnText.textContent = '通話切断';
+                els.voiceStatusBadge.textContent = 'ボイス接続中';
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid), { inVoice: true, isMuted: false });
                 showToast('ボイス通話に接続しました', 'success');
-            } catch (err) {
-                console.error("Mic access error:", err);
-                showModal('マイクへのアクセスエラー', 'マイクの使用が許可されていないか、デバイスが見つかりません。ブラウザの設定からマイクを許可してください。');
+            } catch (e) {
+                showModal('マイクエラー', 'マイクへのアクセスを許可してください。');
             }
         }
 
@@ -1797,896 +807,107 @@
                 state.localAudioStream = null;
             }
             state.inVoice = false;
-            state.isMuted = false;
-            delete state.audioAnalysers[currentUser?.uid];
-
-            rebuildMixedAudioGraph();
-
-            if (updateDb && state.roomCode && currentUser) {
-                await updateMemberStatus({ inVoice: false, isMuted: false });
-                showToast('ボイス通話から切断しました', 'info');
+            els.toggleMicBtn.disabled = true;
+            els.voiceBtnText.textContent = '通話参加';
+            els.voiceStatusBadge.textContent = 'ボイス未接続';
+            if (updateDb && state.roomCode) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid), { inVoice: false, isMuted: false });
             }
-            updateVoiceControlsUI();
         }
 
-        els.toggleVoiceBtn.addEventListener('click', () => {
-            if (state.inVoice) {
-                stopVoiceCall(true);
-            } else {
-                startVoiceCall();
-            }
-        });
-
+        els.toggleVoiceBtn.addEventListener('click', () => state.inVoice ? stopVoiceCall(true) : startVoiceCall());
         els.toggleMicBtn.addEventListener('click', async () => {
-            if (!state.inVoice || !state.localAudioStream) return;
+            if (!state.localAudioStream) return;
             state.isMuted = !state.isMuted;
-            state.localAudioStream.getAudioTracks().forEach(track => {
-                track.enabled = !state.isMuted;
-            });
-            await updateMemberStatus({ isMuted: state.isMuted });
-            updateVoiceControlsUI();
+            state.localAudioStream.getAudioTracks().forEach(t => t.enabled = !state.isMuted);
+            els.micBtnText.textContent = state.isMuted ? 'ミュート中' : 'マイク';
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid), { isMuted: state.isMuted });
         });
-
-        function updateVoiceControlsUI() {
-            if (state.inVoice) {
-                els.toggleVoiceBtn.className = 'lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-md shadow-rose-500/20 transition active:scale-95';
-                els.voiceBtnText.textContent = '通話切断';
-                els.voiceStatusBadge.textContent = 'ボイス接続中';
-                els.voiceStatusBadge.className = 'text-xs font-semibold text-emerald-500';
-                els.toggleMicBtn.disabled = false;
-            } else {
-                els.toggleVoiceBtn.className = 'lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-md shadow-emerald-500/20 transition active:scale-95';
-                els.voiceBtnText.textContent = '通話参加';
-                els.voiceStatusBadge.textContent = 'ボイス未接続';
-                els.voiceStatusBadge.className = 'text-xs font-medium text-slate-400';
-                els.toggleMicBtn.disabled = true;
-            }
-
-            if (state.isMuted) {
-                els.toggleMicBtn.className = 'lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-rose-500/15 text-rose-500 border border-rose-500/30 font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition active:scale-95';
-                els.micBtnText.textContent = 'ミュート中';
-            } else {
-                els.toggleMicBtn.className = 'lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition active:scale-95';
-                els.micBtnText.textContent = 'マイク';
-            }
-        }
-
-        function setupAudioAnalyser(uid, stream) {
-            try {
-                const ctx = ensureAudioContext();
-                const source = ctx.createMediaStreamSource(stream);
-                const analyser = ctx.createAnalyser();
-                analyser.fftSize = 256;
-                source.connect(analyser);
-                const dataArray = new Uint8Array(analyser.frequencyBinCount);
-                state.audioAnalysers[uid] = { analyser, dataArray };
-            } catch (e) {}
-        }
-
-        function startSpeakingDetectionLoop() {
-            function detect() {
-                if (!state.roomCode) return;
-                Object.entries(state.audioAnalysers).forEach(([uid, obj]) => {
-                    const card = document.getElementById(`member-card-${uid}`);
-                    if (!card) return;
-                    const member = state.members[uid];
-                    if (!member || !member.inVoice || member.isMuted) {
-                        card.classList.remove('speaking-ring');
-                        return;
-                    }
-                    obj.analyser.getByteFrequencyData(obj.dataArray);
-                    let sum = 0;
-                    for (let i = 0; i < obj.dataArray.length; i++) {
-                        sum += obj.dataArray[i];
-                    }
-                    const avg = sum / obj.dataArray.length;
-                    if (avg > 18) {
-                        card.classList.add('speaking-ring');
-                    } else {
-                        card.classList.remove('speaking-ring');
-                    }
-                });
-                requestAnimationFrame(detect);
-            }
-            requestAnimationFrame(detect);
-        }
-
-        // ==========================================
-        // 9. CAPTURE BOARD RECOGNITION & STREAMING
-        // ==========================================
-        const CAPTURE_KEYWORDS = /capture|hdmi|usb|elgato|avermedia|cam link|video|macropixel|ms2109|ms2130|ezcap|shadowcast|genki|ugreen|iodata|gv-usb/i;
-
-        function isCaptureDeviceLabel(label) {
-            return CAPTURE_KEYWORDS.test(label || '');
-        }
-
-        async function scanCaptureDevices() {
-            els.captureScanStatus.textContent = 'USBデバイスをスキャン中...';
-            try {
-                // Request temporary permission if labels are empty
-                const initialDevices = await navigator.mediaDevices.enumerateDevices();
-                const hasLabels = initialDevices.some(d => d.label && d.label.length > 0);
-                if (!hasLabels) {
-                    const tempStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }).catch(() => null);
-                    if (tempStream) tempStream.getTracks().forEach(t => t.stop());
-                }
-
-                const devices = await navigator.mediaDevices.enumerateDevices();
-                const videoInputs = devices.filter(d => d.kind === 'videoinput');
-                const audioInputs = devices.filter(d => d.kind === 'audioinput');
-
-                // Sort capture-like devices first
-                videoInputs.sort((a, b) => (isCaptureDeviceLabel(b.label) ? 1 : 0) - (isCaptureDeviceLabel(a.label) ? 1 : 0));
-                audioInputs.sort((a, b) => (isCaptureDeviceLabel(b.label) ? 1 : 0) - (isCaptureDeviceLabel(a.label) ? 1 : 0));
-
-                els.captureVideoSelect.innerHTML = '';
-                if (videoInputs.length === 0) {
-                    els.captureVideoSelect.innerHTML = '<option value="">映像デバイスが見つかりません</option>';
-                } else {
-                    videoInputs.forEach((d, idx) => {
-                        const opt = document.createElement('option');
-                        opt.value = d.deviceId;
-                        const tag = isCaptureDeviceLabel(d.label) ? '★ [キャプチャー候補] ' : '';
-                        opt.textContent = `${tag}${d.label || `カメラ/映像デバイス ${idx + 1}`}`;
-                        els.captureVideoSelect.appendChild(opt);
-                    });
-                }
-
-                els.captureAudioSelect.innerHTML = '<option value="none">キャプチャー音声を使用しない</option>';
-                let detectedCaptureAudioId = '';
-                audioInputs.forEach((d, idx) => {
-                    const opt = document.createElement('option');
-                    opt.value = d.deviceId;
-                    const isCap = isCaptureDeviceLabel(d.label);
-                    if (isCap && !detectedCaptureAudioId) detectedCaptureAudioId = d.deviceId;
-                    const tag = isCap ? '★ [HDMI音声候補] ' : '';
-                    opt.textContent = `${tag}${d.label || `音声入力 ${idx + 1}`}`;
-                    els.captureAudioSelect.appendChild(opt);
-                });
-                if (detectedCaptureAudioId) {
-                    els.captureAudioSelect.value = detectedCaptureAudioId;
-                }
-
-                const capCount = videoInputs.filter(d => isCaptureDeviceLabel(d.label)).length;
-                els.captureScanStatus.textContent = capCount > 0
-                    ? `キャプチャーボード候補を ${capCount} 件検出しました！`
-                    : `映像デバイス ${videoInputs.length} 件を検出（接続中のデバイスを選択してください）`;
-            } catch (err) {
-                console.error("Scan devices error:", err);
-                els.captureScanStatus.textContent = 'デバイス一覧の取得に失敗しました（カメラ・マイク許可を確認してください）';
-            }
-        }
-
-        function openCaptureCardModal() {
-            els.captureCardModal.classList.remove('hidden');
-            els.captureCardModal.classList.add('flex');
-            scanCaptureDevices();
-        }
-        function closeCaptureCardModal() {
-            els.captureCardModal.classList.add('hidden');
-            els.captureCardModal.classList.remove('flex');
-        }
-
-        document.getElementById('mode-capture-card-btn').addEventListener('click', () => {
-            closeShareModeModal();
-            openCaptureCardModal();
-        });
-        document.getElementById('close-capture-modal-btn').addEventListener('click', closeCaptureCardModal);
-        els.captureCardModal.addEventListener('click', (e) => {
-            if (e.target === els.captureCardModal) closeCaptureCardModal();
-        });
-        document.getElementById('rescan-capture-devices-btn').addEventListener('click', scanCaptureDevices);
-
-        if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-            navigator.mediaDevices.addEventListener('devicechange', () => {
-                if (!els.captureCardModal.classList.contains('hidden')) {
-                    scanCaptureDevices();
-                }
-            });
-        }
-
-        els.captureMonitorVol.addEventListener('input', () => {
-            const val = Number(els.captureMonitorVol.value) || 0;
-            els.captureMonitorVolLabel.textContent = `${val}%`;
-            if (state.captureMonitorGain) {
-                state.captureMonitorGain.gain.value = val / 100;
-            }
-        });
-
-        els.captureMixAudioChk.addEventListener('change', () => {
-            if (state.shareMode === 'capture') {
-                rebuildMixedAudioGraph();
-            }
-        });
-
-        async function acquireCaptureAudioWithFallback(audioDeviceId) {
-            if (!audioDeviceId || audioDeviceId === 'none') return null;
-            // Stage 1: Raw game audio without voice processing
-            try {
-                return await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        deviceId: { exact: audioDeviceId },
-                        echoCancellation: false,
-                        noiseSuppression: false,
-                        autoGainControl: false
-                    },
-                    video: false
-                });
-            } catch (e1) {
-                // Stage 2: Standard audio constraints fallback (for USB dongles that reject raw flags)
-                try {
-                    return await navigator.mediaDevices.getUserMedia({
-                        audio: { deviceId: { exact: audioDeviceId } },
-                        video: false
-                    });
-                } catch (e2) {
-                    console.warn("Capture audio fallback failed:", e2);
-                    return null;
-                }
-            }
-        }
-
-        async function startCaptureCardStream() {
-            unlockMobileAudio();
-            const videoDeviceId = els.captureVideoSelect.value;
-            const audioDeviceId = els.captureAudioSelect.value;
-            if (!videoDeviceId) {
-                showToast('映像入力デバイスを選択してください', 'warning');
-                return;
-            }
-
-            const [wStr, hStr] = els.captureResSelect.value.split('x');
-            const width = Number(wStr) || 1920;
-            const height = Number(hStr) || 1080;
-            const fps = Number(els.captureFpsSelect.value) || 60;
-
-            state.lastCaptureSettings = { videoDeviceId, audioDeviceId, width, height, fps };
-
-            try {
-                const videoStream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        deviceId: { exact: videoDeviceId },
-                        width: { ideal: width },
-                        height: { ideal: height },
-                        frameRate: { ideal: fps }
-                    },
-                    audio: false
-                });
-
-                if (state.captureAudioStream) {
-                    state.captureAudioStream.getTracks().forEach(t => t.stop());
-                    state.captureAudioStream = null;
-                }
-
-                const capAudio = await acquireCaptureAudioWithFallback(audioDeviceId);
-                if (capAudio) {
-                    state.captureAudioStream = capAudio;
-                    const audioTrack = capAudio.getAudioTracks()[0];
-                    if (audioTrack) {
-                        audioTrack.onended = () => {
-                            if (state.shareMode === 'capture') {
-                                restartCaptureAudio();
-                            }
-                        };
-                    }
-                } else if (audioDeviceId && audioDeviceId !== 'none') {
-                    showToast('ゲーム音声の取得に失敗したため映像のみで配信します', 'warning');
-                }
-
-                closeCaptureCardModal();
-                rebuildMixedAudioGraph();
-                await attachVideoStreamAndBroadcast(videoStream, 'capture', `${state.nickname} (ゲーム配信中)`, false);
-                showToast('キャプチャーボードの配信を開始しました！', 'success');
-            } catch (err) {
-                console.error("Capture card start error:", err);
-                showModal('キャプチャーボード起動エラー', '選択されたデバイスを開けませんでした。他のアプリ（OBSやカメラアプリ等）がキャプチャーボードを使用していないか確認してください。');
-            }
-        }
-
-        async function restartCaptureAudio() {
-            unlockMobileAudio();
-            if (!state.lastCaptureSettings) return;
-            if (state.captureAudioStream) {
-                state.captureAudioStream.getTracks().forEach(t => t.stop());
-                state.captureAudioStream = null;
-            }
-            const capAudio = await acquireCaptureAudioWithFallback(state.lastCaptureSettings.audioDeviceId);
-            if (capAudio) {
-                state.captureAudioStream = capAudio;
-                rebuildMixedAudioGraph();
-                showToast('ゲーム音声を再起動しました', 'success');
-            } else {
-                showToast('ゲーム音声を再取得できませんでした', 'warning');
-            }
-        }
-
-        document.getElementById('start-capture-card-btn').addEventListener('click', startCaptureCardStream);
-        els.restartCaptureAudioBtn.addEventListener('click', restartCaptureAudio);
-
-        // ==========================================
-        // 10. OTHER MEDIA SHARING (Screen / Camera / Whiteboard)
-        // ==========================================
-        const supportsScreenShare = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
-
-        function openShareModeModal() {
-            const badge = document.getElementById('screen-support-badge');
-            if (supportsScreenShare) {
-                badge.textContent = '対応';
-                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500';
-            } else {
-                badge.textContent = 'このブラウザは非対応';
-                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-500';
-            }
-            els.shareModeModal.classList.remove('hidden');
-            els.shareModeModal.classList.add('flex');
-        }
-
-        function closeShareModeModal() {
-            els.shareModeModal.classList.add('hidden');
-            els.shareModeModal.classList.remove('flex');
-        }
-
-        document.getElementById('close-share-modal-btn').addEventListener('click', closeShareModeModal);
-        els.shareModeModal.addEventListener('click', (e) => {
-            if (e.target === els.shareModeModal) closeShareModeModal();
-        });
-
-        document.getElementById('mode-screen-btn').addEventListener('click', async () => {
-            closeShareModeModal();
-            if (!supportsScreenShare) {
-                showModal(
-                    '画面共有非対応の環境です',
-                    '現在お使いのスマホブラウザはOSの制限により画面共有に対応していません。「カメラ映像を配信」または「お絵かきボードを画面共有」をご利用ください！'
-                );
-                return;
-            }
-            await startScreenShare();
-        });
-
-        document.getElementById('mode-camera-btn').addEventListener('click', async () => {
-            closeShareModeModal();
-            await startCameraShare();
-        });
-
-        document.getElementById('mode-whiteboard-btn').addEventListener('click', async () => {
-            closeShareModeModal();
-            await startWhiteboardShare();
-        });
-
-        async function attachVideoStreamAndBroadcast(stream, mode, labelText, isFrontCamera = false) {
-            state.localScreenStream = stream;
-            state.isSharingScreen = true;
-            state.shareMode = mode;
-
-            const videoTrack = stream.getVideoTracks()[0];
-            videoTrack.onended = () => {
-                stopMediaShare(true);
-            };
-
-            Object.values(state.peers).forEach(peerObj => {
-                if (peerObj.videoSender) {
-                    peerObj.videoSender.replaceTrack(videoTrack);
-                }
-            });
-
-            await updateMemberStatus({ isSharingScreen: true });
-            updateScreenControlsUI();
-
-            els.restartCaptureAudioBtn.classList.toggle('hidden', mode !== 'capture');
-
-            if (mode === 'whiteboard') {
-                els.noScreenPlaceholder.classList.add('hidden');
-                els.screenVideo.classList.add('hidden');
-                els.htmlGameContainer.classList.add('hidden');
-                els.whiteboardContainer.classList.remove('hidden');
-                els.screenOverlayControls.classList.remove('hidden');
-                els.flipCameraBtn.classList.add('hidden');
-                els.sharerNameLabel.textContent = `${state.nickname} (お絵かき配信中)`;
-                resizeWhiteboardCanvas();
-            } else if (mode === 'game') {
-                els.noScreenPlaceholder.classList.add('hidden');
-                els.screenVideo.classList.add('hidden');
-                els.whiteboardContainer.classList.add('hidden');
-                els.screenOverlayControls.classList.add('hidden');
-                els.flipCameraBtn.classList.add('hidden');
-                els.htmlGameContainer.classList.remove('hidden');
-            } else {
-                els.whiteboardContainer.classList.add('hidden');
-                els.htmlGameContainer.classList.add('hidden');
-                displayVideoStream(stream, labelText, isFrontCamera);
-                els.flipCameraBtn.classList.toggle('hidden', mode !== 'camera');
-            }
-        }
-
-        async function startScreenShare() {
-            try {
-                const stream = await navigator.mediaDevices.getDisplayMedia({
-                    video: { cursor: 'always' },
-                    audio: false
-                });
-                await attachVideoStreamAndBroadcast(stream, 'screen', `${state.nickname} (画面共有中)`, false);
-                showToast('画面共有を開始しました', 'success');
-            } catch (err) {
-                if (err.name !== 'NotAllowedError') {
-                    showToast('画面共有を開始できませんでした', 'error');
-                }
-            }
-        }
-
-        async function startCameraShare() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        facingMode: state.cameraFacingMode,
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
-                    },
-                    audio: false
-                });
-                const isFront = state.cameraFacingMode === 'user';
-                await attachVideoStreamAndBroadcast(stream, 'camera', `${state.nickname} (カメラ配信中)`, isFront);
-                showToast('カメラ配信を開始しました', 'success');
-            } catch (err) {
-                showModal('カメラエラー', 'カメラへのアクセスが許可されていないか、起動できませんでした。');
-            }
-        }
-
-        els.flipCameraBtn.addEventListener('click', async () => {
-            if (state.shareMode !== 'camera') return;
-            state.cameraFacingMode = state.cameraFacingMode === 'environment' ? 'user' : 'environment';
-            if (state.localScreenStream) {
-                state.localScreenStream.getTracks().forEach(t => t.stop());
-            }
-            await startCameraShare();
-        });
-
-        // Whiteboard Canvas Logic
-        let wbDrawing = false;
-        let wbColor = '#0f172a';
-        let wbEraser = false;
-
-        function initWhiteboardEvents() {
-            const canvas = els.whiteboardCanvas;
-            const ctx = canvas.getContext('2d');
-
-            function getPos(e) {
-                const rect = canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                return {
-                    x: (clientX - rect.left) * (canvas.width / rect.width),
-                    y: (clientY - rect.top) * (canvas.height / rect.height)
-                };
-            }
-
-            function startDraw(e) {
-                e.preventDefault();
-                wbDrawing = true;
-                const pos = getPos(e);
-                ctx.beginPath();
-                ctx.moveTo(pos.x, pos.y);
-            }
-
-            function moveDraw(e) {
-                if (!wbDrawing) return;
-                e.preventDefault();
-                const pos = getPos(e);
-                ctx.lineWidth = wbEraser ? 24 : 5;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.strokeStyle = wbEraser ? '#ffffff' : wbColor;
-                ctx.lineTo(pos.x, pos.y);
-                ctx.stroke();
-            }
-
-            function endDraw() {
-                wbDrawing = false;
-            }
-
-            canvas.addEventListener('mousedown', startDraw);
-            canvas.addEventListener('mousemove', moveDraw);
-            window.addEventListener('mouseup', endDraw);
-            canvas.addEventListener('touchstart', startDraw, { passive: false });
-            canvas.addEventListener('touchmove', moveDraw, { passive: false });
-            canvas.addEventListener('touchend', endDraw);
-
-            document.querySelectorAll('.wb-color-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    wbEraser = false;
-                    wbColor = btn.dataset.wbColor;
-                    document.querySelectorAll('.wb-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
-                    btn.classList.add('ring-2', 'ring-white');
-                });
-            });
-
-            document.getElementById('wb-eraser-btn').addEventListener('click', () => { wbEraser = true; });
-            document.getElementById('wb-clear-btn').addEventListener('click', () => {
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-            });
-        }
-        initWhiteboardEvents();
-
-        function resizeWhiteboardCanvas() {
-            const canvas = els.whiteboardCanvas;
-            const rect = els.screenStageContainer.getBoundingClientRect();
-            canvas.width = Math.max(640, Math.floor(rect.width * 1.5));
-            canvas.height = Math.max(480, Math.floor(rect.height * 1.5));
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-
-        async function startWhiteboardShare() {
-            try {
-                resizeWhiteboardCanvas();
-                const stream = els.whiteboardCanvas.captureStream(30);
-                await attachVideoStreamAndBroadcast(stream, 'whiteboard', `${state.nickname} (お絵かき共有中)`, false);
-                showToast('お絵かきボードのライブ共有を開始しました！', 'success');
-            } catch (err) {
-                showToast('お絵かき共有の開始に失敗しました', 'error');
-            }
-        }
-
-        async function stopMediaShare(updateDb = true) {
-            if (state.gameCaptureRaf) {
-                cancelAnimationFrame(state.gameCaptureRaf);
-                state.gameCaptureRaf = null;
-            }
-            if (state.gameObserver) {
-                state.gameObserver.disconnect();
-                state.gameObserver = null;
-            }
-            if (state.localScreenStream) {
-                state.localScreenStream.getTracks().forEach(t => t.stop());
-                state.localScreenStream = null;
-            }
-            if (state.captureAudioStream) {
-                state.captureAudioStream.getTracks().forEach(t => t.stop());
-                state.captureAudioStream = null;
-                rebuildMixedAudioGraph();
-            }
-            state.isSharingScreen = false;
-            state.shareMode = null;
-            els.whiteboardContainer.classList.add('hidden');
-            els.htmlGameContainer.classList.add('hidden');
-            els.gameIframe.srcdoc = '';
-            els.gameDomFallbackBtn.classList.add('hidden');
-            els.restartCaptureAudioBtn.classList.add('hidden');
-            els.flipCameraBtn.classList.add('hidden');
-            els.screenVideo.classList.remove('mirror-video');
-
-            Object.values(state.peers).forEach(peerObj => {
-                if (peerObj.videoSender) {
-                    peerObj.videoSender.replaceTrack(null).catch(() => {});
-                }
-            });
-
-            if (updateDb && state.roomCode && currentUser) {
-                await updateMemberStatus({ isSharingScreen: false });
-                showToast('共有を終了しました', 'info');
-            }
-            updateScreenControlsUI();
-            if (state.activeScreenSharerUid === currentUser?.uid) {
-                clearVideoStage();
-            }
-        }
 
         els.toggleScreenBtn.addEventListener('click', () => {
             if (state.isSharingScreen) {
                 stopMediaShare(true);
             } else {
-                openShareModeModal();
+                els.shareModeModal.classList.remove('hidden');
+                els.shareModeModal.classList.add('flex');
+            }
+        });
+        document.getElementById('close-share-modal-btn').addEventListener('click', () => {
+            els.shareModeModal.classList.add('hidden');
+            els.shareModeModal.classList.remove('flex');
+        });
+
+        document.getElementById('mode-screen-btn').addEventListener('click', async () => {
+            els.shareModeModal.classList.add('hidden');
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+                attachLocalVideo(stream, '画面共有中');
+            } catch (e) {}
+        });
+
+        document.getElementById('mode-camera-btn').addEventListener('click', async () => {
+            els.shareModeModal.classList.add('hidden');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.cameraFacingMode }, audio: false });
+                attachLocalVideo(stream, 'カメラ配信中');
+            } catch (e) {
+                showModal('カメラエラー', 'カメラの許可を確認してください。');
             }
         });
 
-        function updateScreenControlsUI() {
-            if (state.isSharingScreen) {
-                els.toggleScreenBtn.className = 'lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-md shadow-amber-500/20 transition active:scale-95';
-                els.screenBtnText.textContent = '共有停止';
-            } else {
-                els.toggleScreenBtn.className = 'lg:flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-md shadow-indigo-500/20 transition active:scale-95';
-                els.screenBtnText.textContent = '共有・カメラ';
-            }
-        }
+        document.getElementById('mode-whiteboard-btn').addEventListener('click', () => {
+            els.shareModeModal.classList.add('hidden');
+            els.noScreenPlaceholder.classList.add('hidden');
+            els.screenVideo.classList.add('hidden');
+            els.whiteboardContainer.classList.remove('hidden');
+            state.isSharingScreen = true;
+            els.screenBtnText.textContent = '共有停止';
+        });
 
-        function updateScreenStageUI(sharingMember) {
-            if (!sharingMember) {
-                clearVideoStage();
-                return;
-            }
-            state.activeScreenSharerUid = sharingMember.uid;
-            if (sharingMember.uid === currentUser.uid) {
-                if (state.shareMode === 'whiteboard' || state.shareMode === 'game') return;
-                if (state.localScreenStream) {
-                    const isFront = state.shareMode === 'camera' && state.cameraFacingMode === 'user';
-                    displayVideoStream(state.localScreenStream, `${sharingMember.nickname} (あなた)`, isFront);
-                }
-            } else {
-                els.whiteboardContainer.classList.add('hidden');
-                els.htmlGameContainer.classList.add('hidden');
-                els.flipCameraBtn.classList.add('hidden');
-                els.restartCaptureAudioBtn.classList.add('hidden');
-                const peerObj = state.peers[sharingMember.uid];
-                if (peerObj && peerObj.remoteScreenStream && peerObj.remoteScreenStream.getVideoTracks().length > 0) {
-                    displayVideoStream(peerObj.remoteScreenStream, sharingMember.nickname, false);
-                }
-            }
-        }
-
-        function displayVideoStream(stream, sharerName, mirror = false) {
+        function attachLocalVideo(stream, label) {
+            state.localScreenStream = stream;
+            state.isSharingScreen = true;
             els.noScreenPlaceholder.classList.add('hidden');
             els.whiteboardContainer.classList.add('hidden');
-            els.htmlGameContainer.classList.add('hidden');
             els.screenVideo.classList.remove('hidden');
-            els.screenVideo.classList.toggle('mirror-video', mirror);
+            els.screenVideo.srcObject = stream;
             els.screenOverlayControls.classList.remove('hidden');
-            els.sharerNameLabel.textContent = sharerName;
-            if (els.screenVideo.srcObject !== stream) {
-                els.screenVideo.srcObject = stream;
-            }
-            els.screenVideo.play().catch(() => {});
+            els.sharerNameLabel.textContent = label;
+            els.screenBtnText.textContent = '共有停止';
+            stream.getVideoTracks()[0].onended = () => stopMediaShare(true);
         }
 
-        function clearVideoStage() {
-            state.activeScreenSharerUid = null;
-            els.screenVideo.srcObject = null;
+        function stopMediaShare(updateDb = true) {
+            if (state.localScreenStream) {
+                state.localScreenStream.getTracks().forEach(t => t.stop());
+                state.localScreenStream = null;
+            }
+            state.isSharingScreen = false;
             els.screenVideo.classList.add('hidden');
-            els.screenVideo.classList.remove('mirror-video');
             els.whiteboardContainer.classList.add('hidden');
-            els.htmlGameContainer.classList.add('hidden');
             els.screenOverlayControls.classList.add('hidden');
-            els.flipCameraBtn.classList.add('hidden');
-            els.restartCaptureAudioBtn.classList.add('hidden');
             els.noScreenPlaceholder.classList.remove('hidden');
+            els.screenBtnText.textContent = '共有・カメラ';
+            if (updateDb && state.roomCode) {
+                updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid), { isSharingScreen: false }).catch(() => {});
+            }
         }
 
-        els.fullscreenBtn.addEventListener('click', () => {
-            const container = els.screenStageContainer;
-            if (!document.fullscreenElement) {
-                if (container.requestFullscreen) {
-                    container.requestFullscreen().catch(() => {});
-                } else if (els.screenVideo.webkitEnterFullscreen) {
-                    els.screenVideo.webkitEnterFullscreen();
-                }
+        els.mobileViewToggleBtn.addEventListener('click', () => {
+            if (state.activeTab === 'stage') {
+                state.activeTab = 'chat';
+                els.stagePanel.classList.add('hidden');
+                els.chatPanel.classList.remove('hidden');
+                els.chatPanel.classList.add('flex');
+                els.mobileViewText.textContent = '通話・画面';
             } else {
-                document.exitFullscreen().catch(() => {});
+                state.activeTab = 'stage';
+                els.chatPanel.classList.add('hidden');
+                els.chatPanel.classList.remove('flex');
+                els.stagePanel.classList.remove('hidden');
+                els.mobileViewText.textContent = 'チャット';
             }
         });
-
-        // ==========================================
-        // 11. HTML GAME LOADER & LIVE STREAMER
-        // ==========================================
-        function openHtmlGameModal() {
-            els.htmlGameModal.classList.remove('hidden');
-            els.htmlGameModal.classList.add('flex');
-        }
-        function closeHtmlGameModal() {
-            els.htmlGameModal.classList.add('hidden');
-            els.htmlGameModal.classList.remove('flex');
-        }
-
-        document.getElementById('mode-html-game-btn').addEventListener('click', () => {
-            closeShareModeModal();
-            openHtmlGameModal();
-        });
-        document.getElementById('close-game-modal-btn').addEventListener('click', closeHtmlGameModal);
-        els.htmlGameModal.addEventListener('click', (e) => {
-            if (e.target === els.htmlGameModal) closeHtmlGameModal();
-        });
-        document.getElementById('change-html-game-btn').addEventListener('click', openHtmlGameModal);
-        document.getElementById('game-fullscreen-btn').addEventListener('click', () => els.fullscreenBtn.click());
-
-        document.getElementById('select-html-file-btn').addEventListener('click', () => els.htmlFileInput.click());
-        els.htmlFileInput.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                const htmlText = await file.text();
-                closeHtmlGameModal();
-                await launchAndStreamHtmlGame(htmlText, file.name);
-            } catch (err) {
-                showToast('HTMLファイルの読み込みに失敗しました', 'error');
-            } finally {
-                els.htmlFileInput.value = '';
-            }
-        });
-
-        document.getElementById('clear-html-textarea-btn').addEventListener('click', () => { els.htmlCodeTextarea.value = ''; });
-        document.getElementById('launch-pasted-html-btn').addEventListener('click', async () => {
-            const htmlText = els.htmlCodeTextarea.value.trim();
-            if (!htmlText) {
-                showToast('HTMLコードを入力または貼り付けてください', 'warning');
-                return;
-            }
-            closeHtmlGameModal();
-            await launchAndStreamHtmlGame(htmlText, 'カスタムHTMLゲーム');
-        });
-
-        const BUILTIN_DEMO_GAME_HTML = `<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-  body{background:#090d16;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden;touch-action:none}
-  canvas{background:radial-gradient(circle at top,#1e293b,#090d16);border:2px solid #334155;border-radius:12px;max-width:96vw;max-height:92vh;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-</style>
-</head>
-<body>
-<canvas id="c" width="480" height="640"></canvas>
-<script>
-const c=document.getElementById('c'),ctx=c.getContext('2d');
-let score=0,lives=3,px=190,pw=100,bx=240,by=450,vx=4.2,vy=-4.6;
-const rows=5,cols=7,bricks=[];
-const colors=['#f43f5e','#f97316','#eab308','#10b981','#6366f1'];
-function initBricks(){bricks.length=0;for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)bricks.push({x:col*64+18,y:r*28+65,w:56,h:20,alive:true,c:colors[r]});}
-initBricks();
-function movePaddle(clientX){const r=c.getBoundingClientRect();const x=(clientX-r.left)*(c.width/r.width);px=Math.max(0,Math.min(c.width-pw,x-pw/2));}
-c.addEventListener('touchmove',e=>{e.preventDefault();movePaddle(e.touches[0].clientX);},{passive:false});
-c.addEventListener('touchstart',e=>{e.preventDefault();movePaddle(e.touches[0].clientX);},{passive:false});
-c.addEventListener('mousemove',e=>movePaddle(e.clientX));
-function loop(){
-  ctx.clearRect(0,0,c.width,c.height);
-  ctx.fillStyle='#94a3b8';ctx.font='bold 18px sans-serif';
-  ctx.fillText('SCORE: '+score,20,36);ctx.fillText('LIFE: '+'♥'.repeat(lives),340,36);
-  bricks.forEach(b=>{if(!b.alive)return;ctx.fillStyle=b.c;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,6);ctx.fill();
-    if(bx>b.x&&bx<b.x+b.w&&by>b.y&&by<b.y+b.h){b.alive=false;vy=-vy;score+=100;}});
-  if(bricks.every(b=>!b.alive))initBricks();
-  ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.roundRect(px,c.height-34,pw,14,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,9,0,Math.PI*2);ctx.fill();
-  bx+=vx;by+=vy;
-  if(bx<9||bx>c.width-9)vx=-vx;
-  if(by<9)vy=-vy;
-  if(by>c.height-43&&bx>px&&bx<px+pw&&vy>0){vy=-Math.abs(vy)*1.02;vx=((bx-(px+pw/2))/(pw/2))*5.5;}
-  if(by>c.height+10){lives--;if(lives<=0){lives=3;score=0;initBricks();}bx=240;by=450;vx=4.2;vy=-4.6;}
-  requestAnimationFrame(loop);
-}
-loop();
-<\/script>
-</body>
-</html>`;
-
-        document.getElementById('launch-demo-game-btn').addEventListener('click', async () => {
-            closeHtmlGameModal();
-            await launchAndStreamHtmlGame(BUILTIN_DEMO_GAME_HTML, 'ブロック崩し（お試しゲーム）');
-        });
-
-        async function launchAndStreamHtmlGame(rawHtml, titleName) {
-            try {
-                if (state.gameCaptureRaf) cancelAnimationFrame(state.gameCaptureRaf);
-                if (state.localScreenStream) state.localScreenStream.getTracks().forEach(t => t.stop());
-
-                const compositor = document.createElement('canvas');
-                compositor.width = 960;
-                compositor.height = 540;
-                const compCtx = compositor.getContext('2d');
-                compCtx.fillStyle = '#090d16';
-                compCtx.fillRect(0, 0, compositor.width, compositor.height);
-
-                const outStream = compositor.captureStream(30);
-                els.gameTitleLabel.textContent = titleName;
-                await attachVideoStreamAndBroadcast(outStream, 'game', `${state.nickname} (${titleName})`, false);
-
-                const webglPreserveHook = `<script>
-                    (function(){
-                        const origGetContext = HTMLCanvasElement.prototype.getContext;
-                        HTMLCanvasElement.prototype.getContext = function(type, attrs) {
-                            if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
-                                attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true });
-                            }
-                            return origGetContext.call(this, type, attrs);
-                        };
-                    })();
-                <\/script>`;
-                const preparedHtml = rawHtml.includes('<head>')
-                    ? rawHtml.replace('<head>', '<head>' + webglPreserveHook)
-                    : webglPreserveHook + rawHtml;
-
-                els.gameIframe.onload = () => {
-                    function renderLoop() {
-                        if (state.shareMode !== 'game') return;
-                        try {
-                            const doc = els.gameIframe.contentDocument;
-                            if (doc) {
-                                const canvases = Array.from(doc.querySelectorAll('canvas')).filter(c => c.width > 0 && c.height > 0);
-                                if (canvases.length > 0) {
-                                    const primary = canvases.reduce((best, cur) => (cur.width * cur.height > best.width * best.height ? cur : best), canvases[0]);
-                                    const scale = Math.min(1, 1280 / Math.max(primary.width, primary.height));
-                                    const targetW = Math.max(320, Math.round(primary.width * scale));
-                                    const targetH = Math.max(240, Math.round(primary.height * scale));
-                                    if (compositor.width !== targetW || compositor.height !== targetH) {
-                                        compositor.width = targetW;
-                                        compositor.height = targetH;
-                                    }
-                                    compCtx.fillStyle = '#000000';
-                                    compCtx.fillRect(0, 0, compositor.width, compositor.height);
-                                    canvases.forEach(c => { try { compCtx.drawImage(c, 0, 0, compositor.width, compositor.height); } catch (e) {} });
-                                }
-                            }
-                        } catch (e) {}
-                        state.gameCaptureRaf = requestAnimationFrame(renderLoop);
-                    }
-                    state.gameCaptureRaf = requestAnimationFrame(renderLoop);
-                };
-                els.gameIframe.srcdoc = preparedHtml;
-                showToast(`「${titleName}」を起動＆共有しました！`, 'success');
-            } catch (err) {
-                showToast('HTMLゲームの起動に失敗しました', 'error');
-            }
-        }
-
-        // ==========================================
-        // 12. MEMBER STATUS & PARTICIPANTS RENDERING
-        // ==========================================
-        async function updateMemberStatus(partialData) {
-            if (!state.roomCode || !currentUser) return;
-            const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid);
-            await updateDoc(memberRef, partialData);
-        }
-
-        function renderParticipants() {
-            const membersList = Object.values(state.members).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-            els.headerMemberCount.textContent = membersList.length;
-            els.stageMemberCount.textContent = membersList.length;
-
-            els.participantsGrid.innerHTML = '';
-            membersList.forEach(m => {
-                const isMe = m.uid === currentUser.uid;
-                const isFriend = !!state.friends[m.uid];
-                const initial = (m.nickname || '?').charAt(0).toUpperCase();
-
-                let voiceBadge = '';
-                if (!m.inVoice) {
-                    voiceBadge = `<span class="text-[10px] text-slate-400">通話オフ</span>`;
-                } else if (m.isMuted) {
-                    voiceBadge = `<span class="inline-flex items-center gap-0.5 text-[10px] font-medium text-rose-500"><i data-lucide="mic-off" class="w-3 h-3"></i>ミュート</span>`;
-                } else {
-                    voiceBadge = `<span class="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-500"><i data-lucide="mic" class="w-3 h-3"></i>通話中</span>`;
-                }
-
-                const screenBadge = m.isSharingScreen
-                    ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 text-[10px] font-semibold">配信中</span>`
-                    : '';
-
-                let friendActionHtml = '';
-                if (!isMe) {
-                    if (isFriend) {
-                        friendActionHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-[10px] font-semibold shrink-0">フレンド</span>`;
-                    } else {
-                        friendActionHtml = `<button type="button" class="add-friend-card-btn px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold shrink-0 transition active:scale-95">+友達</button>`;
-                    }
-                }
-
-                const card = document.createElement('div');
-                card.id = `member-card-${m.uid}`;
-                card.className = 'bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 flex items-center gap-2 transition-all duration-150 shadow-sm';
-                card.innerHTML = `
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                        ${escapeHTML(initial)}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1">
-                            <p class="text-xs font-bold truncate">${escapeHTML(m.nickname)}</p>
-                            ${isMe ? '<span class="text-[10px] text-slate-400 shrink-0">(自分)</span>' : ''}
-                        </div>
-                        <div class="flex items-center gap-1.5 mt-0.5">
-                            ${voiceBadge}
-                            ${screenBadge}
-                        </div>
-                    </div>
-                    ${friendActionHtml}
-                `;
-                const addBtn = card.querySelector('.add-friend-card-btn');
-                if (addBtn) {
-                    addBtn.addEventListener('click', () => sendFriendRequest(m.uid, m.nickname));
-                }
-                els.participantsGrid.appendChild(card);
-            });
-
-            lucide.createIcons();
-        }
 
         // Start App
         initFirebase();
