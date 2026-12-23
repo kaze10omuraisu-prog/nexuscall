@@ -99,6 +99,15 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">内カメラ・外カメラを切り替えてリアルタイム配信</p>
                     </div>
                 </button>
+                <button id="mode-capture-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-violet-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="tv" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="font-bold text-sm">キャプチャーボード配信</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">USBキャプチャーボード等の映像・音声を選択して配信</p>
+                    </div>
+                </button>
                 <button id="mode-whiteboard-btn" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 bg-slate-50/70 dark:bg-slate-800/50 flex items-center gap-4 text-left transition">
                     <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
                         <i data-lucide="pen-tool" class="w-6 h-6"></i>
@@ -107,6 +116,29 @@
                         <span class="font-bold text-sm">お絵かきボードを画面共有</span>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">指で描いたメモや図解をライブ映像として共有</p>
                     </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capture Board Device Selection Modal -->
+    <div id="capture-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold flex items-center gap-2"><i data-lucide="tv" class="w-5 h-5 text-violet-500"></i>キャプチャーボード設定</h3>
+                <button id="close-capture-modal-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">映像入力デバイス</label>
+                    <select id="capture-video-select" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">音声入力デバイス（任意）</label>
+                    <select id="capture-audio-select" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></select>
+                </div>
+                <button id="start-capture-btn" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition">
+                    この設定で配信を開始
                 </button>
             </div>
         </div>
@@ -422,7 +454,10 @@
             chatPanel: document.getElementById('chat-panel'),
             unreadBadge: document.getElementById('unread-badge'),
             remoteAudios: document.getElementById('remote-audios'),
-            shareModeModal: document.getElementById('share-mode-modal')
+            shareModeModal: document.getElementById('share-mode-modal'),
+            captureModal: document.getElementById('capture-modal'),
+            captureVideoSelect: document.getElementById('capture-video-select'),
+            captureAudioSelect: document.getElementById('capture-audio-select')
         };
 
         // Load saved nickname from localStorage
@@ -695,6 +730,7 @@
             if (!state.roomCode || !currentUser) return;
             stopVoiceCall(false);
             stopMediaShare(false);
+            Object.keys(state.peers).forEach(uid => cleanupPeer(uid));
             state.unsubscribers.forEach(u => u());
             state.unsubscribers = [];
             try {
@@ -702,6 +738,7 @@
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid));
             } catch (e) {}
             state.roomCode = '';
+            state.members = {};
             els.roomView.classList.add('hidden');
             els.lobbyView.classList.remove('hidden');
         });
@@ -709,17 +746,23 @@
         function startRoomListeners(roomCode) {
             const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_members`);
             const unsubMembers = onSnapshot(membersCol, (snap) => {
-                state.members = {};
+                const currentUids = new Set();
                 let sharingMember = null;
+                state.members = {};
                 snap.forEach(d => {
                     const data = d.data();
+                    currentUids.add(data.uid);
                     state.members[data.uid] = data;
                     if (data.isSharingScreen) sharingMember = data;
+                    if (data.uid !== currentUser.uid && !state.peers[data.uid]) {
+                        setupPeerConnection(data.uid);
+                    }
+                });
+                Object.keys(state.peers).forEach(uid => {
+                    if (!currentUids.has(uid)) cleanupPeer(uid);
                 });
                 renderParticipants();
-                if (sharingMember && sharingMember.uid !== currentUser.uid) {
-                    els.sharerNameLabel.textContent = sharingMember.nickname;
-                }
+                updateScreenStageUI(sharingMember);
             });
 
             const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_messages`);
@@ -737,7 +780,125 @@
                 els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
             });
 
-            state.unsubscribers.push(unsubMembers, unsubMessages);
+            const signalsCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_signals`);
+            const processedSignals = new Set();
+            const unsubSignals = onSnapshot(signalsCol, (snap) => {
+                snap.docChanges().forEach(async (change) => {
+                    if (change.type !== 'added') return;
+                    const sigId = change.doc.id;
+                    if (processedSignals.has(sigId)) return;
+                    const sig = change.doc.data();
+                    if (sig.to !== currentUser.uid) return;
+                    processedSignals.add(sigId);
+                    try {
+                        await handleSignalingMessage(sig);
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_signals`, sigId));
+                    } catch (e) {
+                        console.error('Signal error:', e);
+                    }
+                });
+            });
+
+            state.unsubscribers.push(unsubMembers, unsubMessages, unsubSignals);
+        }
+
+        async function sendSignal(toUid, payload) {
+            if (!state.roomCode || !currentUser) return;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_signals`), {
+                from: currentUser.uid,
+                to: toUid,
+                ...payload,
+                createdAt: Date.now()
+            });
+        }
+
+        function setupPeerConnection(remoteUid) {
+            if (state.peers[remoteUid]) return state.peers[remoteUid];
+            const pc = new RTCPeerConnection(rtcConfig);
+            const polite = currentUser.uid < remoteUid;
+            const peerObj = {
+                pc, polite, makingOffer: false, ignoreOffer: false,
+                audioSender: null, videoSender: null, audioEl: null,
+                remoteScreenStream: new MediaStream()
+            };
+            state.peers[remoteUid] = peerObj;
+
+            peerObj.audioSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
+            peerObj.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
+
+            if (state.localAudioStream) {
+                const track = state.localAudioStream.getAudioTracks()[0];
+                if (track) peerObj.audioSender.replaceTrack(track);
+            }
+            if (state.localScreenStream) {
+                const vTrack = state.localScreenStream.getVideoTracks()[0];
+                if (vTrack) peerObj.videoSender.replaceTrack(vTrack);
+            }
+
+            pc.onnegotiationneeded = async () => {
+                try {
+                    peerObj.makingOffer = true;
+                    await pc.setLocalDescription();
+                    await sendSignal(remoteUid, { type: 'description', description: JSON.stringify(pc.localDescription) });
+                } catch (err) {
+                    console.error('Negotiation error:', err);
+                } finally {
+                    peerObj.makingOffer = false;
+                }
+            };
+
+            pc.onicecandidate = ({ candidate }) => {
+                if (candidate) sendSignal(remoteUid, { type: 'candidate', candidate: JSON.stringify(candidate) }).catch(() => {});
+            };
+
+            pc.ontrack = ({ track }) => {
+                if (track.kind === 'audio') {
+                    if (!peerObj.audioEl) {
+                        const audioEl = document.createElement('audio');
+                        audioEl.autoplay = true;
+                        audioEl.playsInline = true;
+                        els.remoteAudios.appendChild(audioEl);
+                        peerObj.audioEl = audioEl;
+                    }
+                    peerObj.audioEl.srcObject = new MediaStream([track]);
+                    peerObj.audioEl.play().catch(() => {});
+                } else if (track.kind === 'video') {
+                    peerObj.remoteScreenStream = new MediaStream([track]);
+                    if (state.members[remoteUid]?.isSharingScreen) {
+                        displayRemoteVideo(peerObj.remoteScreenStream, state.members[remoteUid].nickname);
+                    }
+                }
+            };
+            return peerObj;
+        }
+
+        async function handleSignalingMessage(sig) {
+            const peerObj = setupPeerConnection(sig.from);
+            const { pc, polite } = peerObj;
+            if (sig.type === 'description') {
+                const desc = JSON.parse(sig.description);
+                const offerCollision = desc.type === 'offer' && (peerObj.makingOffer || pc.signalingState !== 'stable');
+                peerObj.ignoreOffer = !polite && offerCollision;
+                if (peerObj.ignoreOffer) return;
+                await pc.setRemoteDescription(desc);
+                if (desc.type === 'offer') {
+                    await pc.setLocalDescription();
+                    await sendSignal(sig.from, { type: 'description', description: JSON.stringify(pc.localDescription) });
+                }
+            } else if (sig.type === 'candidate') {
+                try {
+                    await pc.addIceCandidate(JSON.parse(sig.candidate));
+                } catch (e) {
+                    if (!peerObj.ignoreOffer) console.warn(e);
+                }
+            }
+        }
+
+        function cleanupPeer(remoteUid) {
+            const peerObj = state.peers[remoteUid];
+            if (!peerObj) return;
+            try { peerObj.pc.close(); if (peerObj.audioEl) peerObj.audioEl.remove(); } catch (e) {}
+            delete state.peers[remoteUid];
         }
 
         async function sendChatMessage(text, type = 'user') {
@@ -791,6 +952,8 @@
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 state.localAudioStream = stream;
                 state.inVoice = true;
+                const audioTrack = stream.getAudioTracks()[0];
+                Object.values(state.peers).forEach(p => { if (p.audioSender) p.audioSender.replaceTrack(audioTrack); });
                 els.toggleMicBtn.disabled = false;
                 els.voiceBtnText.textContent = '通話切断';
                 els.voiceStatusBadge.textContent = 'ボイス接続中';
@@ -806,6 +969,7 @@
                 state.localAudioStream.getTracks().forEach(t => t.stop());
                 state.localAudioStream = null;
             }
+            Object.values(state.peers).forEach(p => { if (p.audioSender) p.audioSender.replaceTrack(null).catch(() => {}); });
             state.inVoice = false;
             els.toggleMicBtn.disabled = true;
             els.voiceBtnText.textContent = '通話参加';
@@ -849,24 +1013,78 @@
             els.shareModeModal.classList.add('hidden');
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.cameraFacingMode }, audio: false });
-                attachLocalVideo(stream, 'カメラ配信中');
+                await attachLocalVideo(stream, 'カメラ配信中');
             } catch (e) {
                 showModal('カメラエラー', 'カメラの許可を確認してください。');
             }
         });
 
-        document.getElementById('mode-whiteboard-btn').addEventListener('click', () => {
+        document.getElementById('mode-capture-btn').addEventListener('click', async () => {
+            els.shareModeModal.classList.add('hidden');
+            try {
+                const temp = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                temp.getTracks().forEach(t => t.stop());
+            } catch (e) {}
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const videos = devices.filter(d => d.kind === 'videoinput');
+            const audios = devices.filter(d => d.kind === 'audioinput');
+            els.captureVideoSelect.innerHTML = videos.map((d, i) => `<option value="${d.deviceId}">${escapeHTML(d.label || '映像デバイス ' + (i + 1))}</option>`).join('');
+            els.captureAudioSelect.innerHTML = `<option value="">（音声を混ぜない）</option>` + audios.map((d, i) => `<option value="${d.deviceId}">${escapeHTML(d.label || '音声デバイス ' + (i + 1))}</option>`).join('');
+            els.captureModal.classList.remove('hidden');
+            els.captureModal.classList.add('flex');
+        });
+
+        document.getElementById('close-capture-modal-btn').addEventListener('click', () => {
+            els.captureModal.classList.add('hidden');
+            els.captureModal.classList.remove('flex');
+        });
+
+        document.getElementById('start-capture-btn').addEventListener('click', async () => {
+            const videoId = els.captureVideoSelect.value;
+            const audioId = els.captureAudioSelect.value;
+            els.captureModal.classList.add('hidden');
+            els.captureModal.classList.remove('flex');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: videoId ? { deviceId: { exact: videoId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : true,
+                    audio: audioId ? { deviceId: { exact: audioId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } : false
+                });
+                const audioTrack = stream.getAudioTracks()[0];
+                if (audioTrack) {
+                    Object.values(state.peers).forEach(p => { if (p.audioSender) p.audioSender.replaceTrack(audioTrack); });
+                }
+                await attachLocalVideo(stream, 'キャプチャーボード配信中');
+                showToast('キャプチャーボード配信を開始しました', 'success');
+            } catch (err) {
+                showModal('キャプチャーボードエラー', '選択した映像・音声デバイスを開けませんでした。接続状態とブラウザの許可を確認してください。');
+            }
+        });
+
+        document.getElementById('mode-whiteboard-btn').addEventListener('click', async () => {
             els.shareModeModal.classList.add('hidden');
             els.noScreenPlaceholder.classList.add('hidden');
             els.screenVideo.classList.add('hidden');
             els.whiteboardContainer.classList.remove('hidden');
+            const canvas = els.whiteboardCanvas;
+            const stream = canvas.captureStream(30);
+            state.localScreenStream = stream;
             state.isSharingScreen = true;
+            const vTrack = stream.getVideoTracks()[0];
+            Object.values(state.peers).forEach(p => { if (p.videoSender) p.videoSender.replaceTrack(vTrack); });
+            if (state.roomCode) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid), { isSharingScreen: true }).catch(() => {});
+            }
             els.screenBtnText.textContent = '共有停止';
         });
 
-        function attachLocalVideo(stream, label) {
+        async function attachLocalVideo(stream, label) {
             state.localScreenStream = stream;
             state.isSharingScreen = true;
+            const vTrack = stream.getVideoTracks()[0];
+            Object.values(state.peers).forEach(p => { if (p.videoSender) p.videoSender.replaceTrack(vTrack); });
+            if (state.roomCode) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${state.roomCode}_members`, currentUser.uid), { isSharingScreen: true }).catch(() => {});
+            }
             els.noScreenPlaceholder.classList.add('hidden');
             els.whiteboardContainer.classList.add('hidden');
             els.screenVideo.classList.remove('hidden');
@@ -874,7 +1092,34 @@
             els.screenOverlayControls.classList.remove('hidden');
             els.sharerNameLabel.textContent = label;
             els.screenBtnText.textContent = '共有停止';
-            stream.getVideoTracks()[0].onended = () => stopMediaShare(true);
+            vTrack.onended = () => stopMediaShare(true);
+        }
+
+        function displayRemoteVideo(stream, label) {
+            els.noScreenPlaceholder.classList.add('hidden');
+            els.whiteboardContainer.classList.add('hidden');
+            els.screenVideo.classList.remove('hidden');
+            els.screenVideo.srcObject = stream;
+            els.screenVideo.play().catch(() => {});
+            els.screenOverlayControls.classList.remove('hidden');
+            els.sharerNameLabel.textContent = label;
+        }
+
+        function updateScreenStageUI(sharingMember) {
+            if (!sharingMember) {
+                if (!state.isSharingScreen) {
+                    els.screenVideo.srcObject = null;
+                    els.screenVideo.classList.add('hidden');
+                    els.screenOverlayControls.classList.add('hidden');
+                    els.noScreenPlaceholder.classList.remove('hidden');
+                }
+                return;
+            }
+            if (sharingMember.uid === currentUser.uid) return;
+            const peerObj = state.peers[sharingMember.uid];
+            if (peerObj && peerObj.remoteScreenStream && peerObj.remoteScreenStream.getVideoTracks().length > 0) {
+                displayRemoteVideo(peerObj.remoteScreenStream, sharingMember.nickname);
+            }
         }
 
         function stopMediaShare(updateDb = true) {
@@ -882,6 +1127,7 @@
                 state.localScreenStream.getTracks().forEach(t => t.stop());
                 state.localScreenStream = null;
             }
+            Object.values(state.peers).forEach(p => { if (p.videoSender) p.videoSender.replaceTrack(null).catch(() => {}); });
             state.isSharingScreen = false;
             els.screenVideo.classList.add('hidden');
             els.whiteboardContainer.classList.add('hidden');
